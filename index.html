@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Pakistan Rangers – Building Management System</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --rangers-green:#1a4a2e;
+  --rangers-green-mid:#256040;
+  --rangers-green-light:#2d7a52;
+  --rangers-accent:#c8a84b;
+  --rangers-gold:#e6c35a;
+  --rangers-dark:#0d2419;
+  --rangers-surface:#f4f7f5;
+  --rangers-surface2:#e8ede9;
+  --rangers-border:#c2cfc5;
+  --text-primary:#1a2e22;
+  --text-secondary:#4a6155;
+  --text-muted:#7a9282;
+  --sidebar-w:270px;
+  --topbar-h:64px;
+  --danger:#c0392b;
+  --warning:#d68910;
+  --info:#1a6a8a;
+  --success:#1e7a45;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Barlow',sans-serif;background:var(--rangers-surface);color:var(--text-primary);overflow-x:hidden;}
+
+/* ===== SIDEBAR ===== */
+#sidebar{
+  position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;
+  background:var(--rangers-dark);z-index:1000;
+  display:flex;flex-direction:column;
+  transition:transform .3s ease;
+  overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--rangers-green-mid) transparent;
+}
+#sidebar::-webkit-scrollbar{width:4px;}
+#sidebar::-webkit-scrollbar-thumb{background:var(--rangers-green-mid);}
+
+.sidebar-header{
+  padding:20px 20px 16px;
+  background:linear-gradient(160deg,var(--rangers-green) 0%,var(--rangers-dark) 100%);
+  border-bottom:2px solid var(--rangers-accent);
+  flex-shrink:0;
+}
+.sidebar-logo{display:flex;align-items:center;gap:12px;}
+.logo-emblem{
+  width:46px;height:46px;background:var(--rangers-accent);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;
+  color:var(--rangers-dark);flex-shrink:0;
+  box-shadow:0 0 0 3px rgba(200,168,75,.3);
+}
+.logo-text{color:#fff;line-height:1.1;}
+.logo-text .title{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:.5px;}
+.logo-text .sub{font-size:10px;color:var(--rangers-accent);letter-spacing:1px;text-transform:uppercase;}
+
+.sidebar-user{
+  padding:14px 20px;background:rgba(255,255,255,.04);
+  border-bottom:1px solid rgba(255,255,255,.07);
+  display:flex;align-items:center;gap:10px;
+}
+.user-avatar{
+  width:36px;height:36px;background:var(--rangers-green-light);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:600;
+  flex-shrink:0;
+}
+.user-info .name{color:#fff;font-size:13px;font-weight:600;}
+.user-info .role{color:var(--rangers-accent);font-size:10px;letter-spacing:.8px;text-transform:uppercase;}
+
+.sidebar-nav{padding:12px 0;flex:1;}
+.nav-section-title{
+  font-size:9px;letter-spacing:1.5px;text-transform:uppercase;
+  color:rgba(255,255,255,.3);padding:12px 20px 6px;font-weight:600;
+}
+.nav-item{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 20px;color:rgba(255,255,255,.65);
+  cursor:pointer;transition:all .2s;position:relative;
+  font-size:13.5px;font-weight:500;border:none;background:none;width:100%;text-align:left;
+}
+.nav-item:hover{color:#fff;background:rgba(255,255,255,.07);}
+.nav-item.active{
+  color:#fff;background:var(--rangers-green);
+  border-right:3px solid var(--rangers-accent);
+}
+.nav-item .nav-icon{width:18px;text-align:center;font-size:14px;flex-shrink:0;}
+.nav-item .badge{margin-left:auto;font-size:10px;padding:2px 7px;}
+
+/* ===== TOPBAR ===== */
+#topbar{
+  position:fixed;top:0;left:var(--sidebar-w);right:0;height:var(--topbar-h);
+  background:#fff;border-bottom:1px solid var(--rangers-border);
+  display:flex;align-items:center;padding:0 24px;gap:16px;z-index:999;
+  box-shadow:0 2px 8px rgba(0,0,0,.06);
+}
+.topbar-title{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;color:var(--rangers-green);flex:1;}
+.topbar-search{
+  position:relative;width:280px;
+}
+.topbar-search input{
+  width:100%;padding:8px 16px 8px 38px;border:1px solid var(--rangers-border);
+  border-radius:8px;font-size:13px;background:var(--rangers-surface);
+  color:var(--text-primary);outline:none;transition:border .2s;
+}
+.topbar-search input:focus{border-color:var(--rangers-green-light);}
+.topbar-search .search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:13px;}
+
+.topbar-actions{display:flex;align-items:center;gap:8px;}
+.icon-btn{
+  width:38px;height:38px;border-radius:8px;border:1px solid var(--rangers-border);
+  background:#fff;display:flex;align-items:center;justify-content:center;
+  color:var(--text-secondary);cursor:pointer;position:relative;transition:all .2s;
+}
+.icon-btn:hover{background:var(--rangers-surface);color:var(--rangers-green);}
+.icon-btn .dot{
+  position:absolute;top:6px;right:6px;width:8px;height:8px;
+  background:#e74c3c;border-radius:50%;border:2px solid #fff;
+}
+.topbar-profile{
+  display:flex;align-items:center;gap:8px;cursor:pointer;
+  padding:4px 10px;border-radius:8px;transition:background .2s;
+}
+.topbar-profile:hover{background:var(--rangers-surface);}
+.topbar-profile .av{
+  width:34px;height:34px;background:var(--rangers-green);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:600;
+}
+.topbar-profile .name{font-size:13px;font-weight:600;color:var(--text-primary);}
+.topbar-profile .role{font-size:10px;color:var(--text-muted);}
+
+/* ===== MAIN ===== */
+#main{margin-left:var(--sidebar-w);margin-top:var(--topbar-h);padding:28px;min-height:calc(100vh - var(--topbar-h));}
+
+/* ===== BREADCRUMB ===== */
+.page-header{margin-bottom:24px;}
+.page-header h1{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:700;color:var(--rangers-green);}
+.breadcrumb{background:none;padding:0;margin:0;font-size:12px;}
+.breadcrumb-item{color:var(--text-muted);}
+.breadcrumb-item.active{color:var(--text-secondary);}
+.breadcrumb-item+.breadcrumb-item::before{color:var(--text-muted);}
+
+/* ===== STAT CARDS ===== */
+.stat-card{
+  background:#fff;border-radius:12px;padding:20px;
+  border:1px solid var(--rangers-border);
+  display:flex;align-items:center;gap:16px;
+  transition:transform .2s,box-shadow .2s;
+  cursor:default;
+}
+.stat-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.08);}
+.stat-icon{
+  width:54px;height:54px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;
+}
+.stat-icon.green{background:rgba(26,74,46,.1);color:var(--rangers-green);}
+.stat-icon.gold{background:rgba(200,168,75,.15);color:var(--rangers-accent);}
+.stat-icon.blue{background:rgba(26,106,138,.1);color:var(--info);}
+.stat-icon.red{background:rgba(192,57,43,.1);color:var(--danger);}
+.stat-icon.teal{background:rgba(26,150,100,.1);color:#1a9664;}
+.stat-icon.purple{background:rgba(130,80,170,.1);color:#8250aa;}
+.stat-val{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;line-height:1;color:var(--text-primary);}
+.stat-label{font-size:12px;color:var(--text-muted);margin-top:3px;font-weight:500;}
+.stat-change{font-size:11px;margin-top:4px;}
+.stat-change.up{color:var(--success);}
+.stat-change.down{color:var(--danger);}
+
+/* ===== CARDS ===== */
+.card{border:1px solid var(--rangers-border);border-radius:12px;background:#fff;box-shadow:none;}
+.card-header{
+  padding:16px 20px;border-bottom:1px solid var(--rangers-border);
+  display:flex;align-items:center;justify-content:space-between;
+  background:none;
+}
+.card-title{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;color:var(--rangers-green);margin:0;}
+.card-body{padding:20px;}
+
+/* ===== TABLE ===== */
+.table-responsive{border-radius:8px;overflow:hidden;}
+.table{margin:0;font-size:13px;}
+.table thead th{
+  background:var(--rangers-green);color:#fff;
+  font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:.5px;
+  border:none;padding:12px 14px;white-space:nowrap;font-weight:600;
+}
+.table tbody tr{transition:background .15s;}
+.table tbody tr:hover{background:rgba(26,74,46,.03);}
+.table tbody td{padding:11px 14px;border-color:var(--rangers-border);vertical-align:middle;}
+
+/* ===== BADGES ===== */
+.badge-occupied{background:rgba(26,122,69,.12);color:#1a7a45;border:1px solid rgba(26,122,69,.25);}
+.badge-vacant{background:rgba(200,168,75,.12);color:#8a6a10;border:1px solid rgba(200,168,75,.3);}
+.badge-maintenance{background:rgba(192,57,43,.1);color:#c0392b;border:1px solid rgba(192,57,43,.2);}
+.badge-reserved{background:rgba(26,106,138,.1);color:#1a6a8a;border:1px solid rgba(26,106,138,.2);}
+.badge-open{background:rgba(192,57,43,.1);color:#c0392b;}
+.badge-progress{background:rgba(214,137,16,.12);color:#d68910;}
+.badge-closed{background:rgba(26,122,69,.12);color:#1a7a45;}
+.badge-high{background:#c0392b;color:#fff;}
+.badge-medium{background:#d68910;color:#fff;}
+.badge-low{background:#1a6a8a;color:#fff;}
+.status-badge{border-radius:20px;padding:3px 10px;font-size:11px;font-weight:600;display:inline-block;}
+
+/* ===== BUTTONS ===== */
+.btn-rangers{background:var(--rangers-green);color:#fff;border:none;font-weight:600;font-size:13px;}
+.btn-rangers:hover{background:var(--rangers-green-mid);color:#fff;}
+.btn-rangers-outline{background:transparent;color:var(--rangers-green);border:1.5px solid var(--rangers-green);font-weight:600;font-size:13px;}
+.btn-rangers-outline:hover{background:var(--rangers-green);color:#fff;}
+.btn-gold{background:var(--rangers-accent);color:var(--rangers-dark);border:none;font-weight:700;font-size:13px;}
+.btn-gold:hover{background:var(--rangers-gold);}
+
+/* ===== MODALS ===== */
+.modal-header{background:var(--rangers-green);color:#fff;border-bottom:2px solid var(--rangers-accent);}
+.modal-header .btn-close{filter:invert(1);}
+.modal-title{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;}
+.modal-footer{border-top:1px solid var(--rangers-border);}
+.form-label{font-size:12px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.form-control,.form-select{font-size:13px;border-color:var(--rangers-border);color:var(--text-primary);}
+.form-control:focus,.form-select:focus{border-color:var(--rangers-green-light);box-shadow:0 0 0 3px rgba(26,74,46,.1);}
+
+/* ===== FILTER BAR ===== */
+.filter-bar{
+  background:#fff;border:1px solid var(--rangers-border);
+  border-radius:10px;padding:14px 20px;margin-bottom:20px;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.filter-bar .search-wrap{position:relative;flex:1;min-width:200px;}
+.filter-bar .search-wrap input{
+  width:100%;padding:8px 12px 8px 36px;border:1px solid var(--rangers-border);
+  border-radius:7px;font-size:13px;outline:none;
+}
+.filter-bar .search-wrap input:focus{border-color:var(--rangers-green-light);}
+.filter-bar .search-wrap i{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:13px;}
+
+/* ===== PAGE SECTIONS ===== */
+.page-section{display:none;}
+.page-section.active{display:block;}
+
+/* ===== NOTIFICATIONS ===== */
+.notif-dropdown{width:340px;max-height:420px;overflow-y:auto;}
+.notif-item{
+  display:flex;gap:12px;padding:12px 16px;
+  border-bottom:1px solid var(--rangers-border);transition:background .15s;
+}
+.notif-item:hover{background:var(--rangers-surface);}
+.notif-dot{width:8px;height:8px;border-radius:50%;background:var(--rangers-green);margin-top:5px;flex-shrink:0;}
+.notif-dot.unread{background:var(--rangers-accent);}
+.notif-text{font-size:12.5px;color:var(--text-primary);line-height:1.4;}
+.notif-time{font-size:11px;color:var(--text-muted);margin-top:3px;}
+
+/* ===== BUILDING CARDS ===== */
+.building-card{
+  background:#fff;border:1px solid var(--rangers-border);border-radius:12px;
+  overflow:hidden;transition:all .2s;cursor:pointer;
+}
+.building-card:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,.1);}
+.building-card-header{
+  background:linear-gradient(135deg,var(--rangers-green) 0%,var(--rangers-green-mid) 100%);
+  padding:20px;color:#fff;position:relative;overflow:hidden;
+}
+.building-card-header::after{
+  content:'';position:absolute;right:-20px;top:-20px;
+  width:80px;height:80px;border-radius:50%;
+  background:rgba(255,255,255,.08);
+}
+.building-card-header .bname{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;}
+.building-card-header .bid{font-size:11px;color:var(--rangers-accent);letter-spacing:.8px;}
+.building-card-body{padding:16px;}
+.bstat{display:flex;justify-content:space-between;margin-bottom:8px;font-size:12.5px;}
+.bstat .lbl{color:var(--text-muted);}
+.bstat .val{font-weight:600;color:var(--text-primary);}
+.occupancy-bar{height:6px;background:var(--rangers-surface2);border-radius:3px;overflow:hidden;margin:8px 0;}
+.occupancy-bar .fill{height:100%;background:var(--rangers-green);border-radius:3px;}
+
+/* ===== TIMELINE ===== */
+.timeline{position:relative;padding-left:28px;}
+.timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--rangers-border);}
+.tl-item{position:relative;margin-bottom:20px;}
+.tl-dot{
+  position:absolute;left:-24px;top:4px;width:14px;height:14px;
+  border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px var(--rangers-border);
+}
+.tl-dot.occupied{background:var(--rangers-green);}
+.tl-dot.vacant{background:var(--rangers-accent);}
+.tl-card{background:#fff;border:1px solid var(--rangers-border);border-radius:8px;padding:12px 16px;}
+.tl-card .occupant{font-weight:600;font-size:14px;}
+.tl-card .dates{font-size:12px;color:var(--text-muted);margin-top:2px;}
+
+/* ===== CHART CONTAINERS ===== */
+.chart-wrap{position:relative;height:220px;}
+
+/* ===== PROGRESS CIRCLES ===== */
+.progress-ring{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.ring-wrap{position:relative;width:80px;height:80px;}
+.ring-wrap canvas{position:absolute;top:0;left:0;}
+.ring-val{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;}
+.ring-label{font-size:11px;color:var(--text-muted);text-align:center;}
+
+/* ===== VISITOR LOG ===== */
+.visitor-card{
+  background:#fff;border:1px solid var(--rangers-border);border-radius:10px;
+  padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;
+  transition:box-shadow .2s;
+}
+.visitor-card:hover{box-shadow:0 4px 14px rgba(0,0,0,.06);}
+.visitor-av{
+  width:42px;height:42px;border-radius:50%;background:var(--rangers-surface2);
+  display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;
+  color:var(--rangers-green);flex-shrink:0;
+}
+
+/* ===== DOC CARDS ===== */
+.doc-card{
+  background:#fff;border:1px solid var(--rangers-border);border-radius:10px;
+  padding:16px;text-align:center;transition:all .2s;cursor:pointer;
+}
+.doc-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.08);border-color:var(--rangers-green-light);}
+.doc-icon{font-size:32px;margin-bottom:10px;}
+.doc-name{font-size:13px;font-weight:600;color:var(--text-primary);}
+.doc-meta{font-size:11px;color:var(--text-muted);margin-top:4px;}
+
+/* ===== REPORT CARD ===== */
+.report-card{
+  background:#fff;border:1px solid var(--rangers-border);border-radius:10px;
+  padding:18px 20px;display:flex;align-items:center;gap:16px;
+  cursor:pointer;transition:all .2s;
+}
+.report-card:hover{transform:translateX(4px);border-color:var(--rangers-green-light);}
+.report-icon{
+  width:46px;height:46px;border-radius:10px;background:rgba(26,74,46,.08);
+  display:flex;align-items:center;justify-content:center;color:var(--rangers-green);font-size:20px;flex-shrink:0;
+}
+.report-name{font-size:14px;font-weight:600;color:var(--text-primary);}
+.report-desc{font-size:12px;color:var(--text-muted);margin-top:2px;}
+
+/* ===== EMPTY STATE ===== */
+.empty-state{text-align:center;padding:60px 20px;}
+.empty-state i{font-size:48px;color:var(--rangers-border);margin-bottom:16px;}
+.empty-state h5{color:var(--text-secondary);font-size:16px;}
+.empty-state p{color:var(--text-muted);font-size:13px;}
+
+/* ===== LOADING ===== */
+.loading-overlay{
+  position:fixed;inset:0;background:rgba(13,36,25,.7);
+  display:flex;align-items:center;justify-content:center;z-index:9999;
+  backdrop-filter:blur(3px);
+}
+.loading-spinner{
+  width:60px;height:60px;border:4px solid rgba(255,255,255,.2);
+  border-top-color:var(--rangers-accent);border-radius:50%;animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ===== SETTINGS ===== */
+.settings-sidebar a{
+  display:block;padding:10px 16px;border-radius:8px;color:var(--text-secondary);
+  font-size:13.5px;font-weight:500;text-decoration:none;margin-bottom:3px;transition:all .2s;
+}
+.settings-sidebar a:hover,.settings-sidebar a.active{background:var(--rangers-green);color:#fff;}
+
+/* ===== MOBILE ===== */
+.sidebar-toggle{display:none;}
+@media(max-width:991px){
+  :root{--sidebar-w:0px;}
+  #sidebar{transform:translateX(-270px);width:270px;}
+  #sidebar.open{transform:translateX(0);}
+  #topbar{left:0;}
+  #main{margin-left:0;}
+  .sidebar-toggle{display:flex !important;}
+  .topbar-search{width:200px;}
+}
+@media(max-width:575px){
+  .topbar-search{display:none;}
+  #main{padding:16px;}
+  .stat-card{padding:14px;}
+  .stat-val{font-size:22px;}
+}
+
+/* ===== MISC ===== */
+.divider{height:1px;background:var(--rangers-border);margin:20px 0;}
+.text-rangers{color:var(--rangers-green)!important;}
+.bg-rangers{background:var(--rangers-green)!important;}
+.text-gold{color:var(--rangers-accent)!important;}
+.pill{border-radius:20px!important;}
+select.form-select,input.form-control{border-radius:7px;}
+.table-action-btn{
+  width:28px;height:28px;border-radius:6px;border:1px solid var(--rangers-border);
+  background:#fff;display:inline-flex;align-items:center;justify-content:center;
+  font-size:12px;cursor:pointer;transition:all .15s;margin:0 2px;
+}
+.table-action-btn:hover{background:var(--rangers-green);color:#fff;border-color:var(--rangers-green);}
+.table-action-btn.del:hover{background:var(--danger);border-color:var(--danger);color:#fff;}
+.pagination .page-link{color:var(--rangers-green);border-color:var(--rangers-border);font-size:13px;}
+.pagination .page-item.active .page-link{background:var(--rangers-green);border-color:var(--rangers-green);}
+.alert-rangers{background:rgba(26,74,46,.08);border:1px solid rgba(26,74,46,.2);color:var(--rangers-green);}
+</style>
+</head>
+<body>
+
+<!-- Loading -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="text-center">
+    <div class="loading-spinner mx-auto mb-3"></div>
+    <div style="color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:16px;letter-spacing:1px;">INITIALIZING SYSTEM...</div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">
+      <div class="logo-emblem">PR</div>
+      <div class="logo-text">
+        <div class="title">PAKISTAN RANGERS</div>
+        <div class="sub">Building Management System</div>
+      </div>
+    </div>
+  </div>
+  <div class="sidebar-user">
+    <div class="user-avatar">MA</div>
+    <div class="user-info">
+      <div class="name">Maj. Ahmed Raza</div>
+      <div class="role">System Administrator</div>
+    </div>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-section-title">Main</div>
+    <button class="nav-item active" onclick="showPage('dashboard')"><i class="nav-icon fas fa-th-large"></i>Dashboard</button>
+
+    <div class="nav-section-title">Property</div>
+    <button class="nav-item" onclick="showPage('buildings')"><i class="nav-icon fas fa-building"></i>Building Management</button>
+    <button class="nav-item" onclick="showPage('flats')"><i class="nav-icon fas fa-home"></i>Flat Management</button>
+    <button class="nav-item" onclick="showPage('history')"><i class="nav-icon fas fa-history"></i>Occupancy History</button>
+
+    <div class="nav-section-title">Residents</div>
+    <button class="nav-item" onclick="showPage('occupants')"><i class="nav-icon fas fa-user-shield"></i>Occupant Management</button>
+    <button class="nav-item" onclick="showPage('families')"><i class="nav-icon fas fa-users"></i>Family Management</button>
+    <button class="nav-item" onclick="showPage('vehicles')"><i class="nav-icon fas fa-car"></i>Vehicle Management</button>
+
+    <div class="nav-section-title">Operations</div>
+    <button class="nav-item" onclick="showPage('electricity')"><i class="nav-icon fas fa-bolt"></i>Electricity Bills <span class="badge bg-warning text-dark badge-pill">5</span></button>
+    <button class="nav-item" onclick="showPage('maintenance')"><i class="nav-icon fas fa-tools"></i>Maintenance <span class="badge bg-danger badge-pill">8</span></button>
+    <button class="nav-item" onclick="showPage('expenses')"><i class="nav-icon fas fa-receipt"></i>Area Expenses</button>
+    <button class="nav-item" onclick="showPage('visitors')"><i class="nav-icon fas fa-id-badge"></i>Visitor Management</button>
+
+    <div class="nav-section-title">Admin</div>
+    <button class="nav-item" onclick="showPage('documents')"><i class="nav-icon fas fa-folder-open"></i>Documents</button>
+    <button class="nav-item" onclick="showPage('reports')"><i class="nav-icon fas fa-chart-bar"></i>Reports</button>
+    <button class="nav-item" onclick="showPage('settings')"><i class="nav-icon fas fa-cog"></i>Settings</button>
+  </div>
+</nav>
+
+<!-- TOPBAR -->
+<header id="topbar">
+  <button class="sidebar-toggle icon-btn me-2" onclick="toggleSidebar()" style="display:none"><i class="fas fa-bars"></i></button>
+  <div class="topbar-title" id="topbarTitle">Dashboard</div>
+  <div class="topbar-search">
+    <i class="fas fa-search search-icon"></i>
+    <input type="text" placeholder="Search buildings, residents..."/>
+  </div>
+  <div class="topbar-actions">
+    <div class="dropdown">
+      <button class="icon-btn" data-bs-toggle="dropdown"><i class="fas fa-bell"></i><span class="dot"></span></button>
+      <div class="dropdown-menu dropdown-menu-end notif-dropdown">
+        <div style="padding:12px 16px;border-bottom:1px solid var(--rangers-border);font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:var(--rangers-green);">Notifications <span class="badge bg-danger ms-1">5</span></div>
+        <div class="notif-item"><div class="notif-dot unread"></div><div><div class="notif-text">Electricity bill overdue – Flat B-204, Jinnah Block</div><div class="notif-time">10 min ago</div></div></div>
+        <div class="notif-item"><div class="notif-dot unread"></div><div><div class="notif-text">New maintenance ticket #MT-089 – Water leakage A-Block</div><div class="notif-time">45 min ago</div></div></div>
+        <div class="notif-item"><div class="notif-dot unread"></div><div><div class="notif-text">Capt. Bilal Khan moved in to Flat C-301</div><div class="notif-time">2 hrs ago</div></div></div>
+        <div class="notif-item"><div class="notif-dot"></div><div><div class="notif-text">Monthly expense report generated for May 2025</div><div class="notif-time">1 day ago</div></div></div>
+        <div class="notif-item"><div class="notif-dot"></div><div><div class="notif-text">Vehicle registration updated – LE-7823</div><div class="notif-time">2 days ago</div></div></div>
+        <div style="padding:10px;text-align:center;"><button class="btn btn-sm btn-rangers-outline">View All</button></div>
+      </div>
+    </div>
+    <button class="icon-btn" title="Full Screen" onclick="toggleFS()"><i class="fas fa-expand"></i></button>
+    <div class="topbar-profile dropdown" data-bs-toggle="dropdown">
+      <div class="av">MA</div>
+      <div>
+        <div class="name">Maj. Ahmed Raza</div>
+        <div class="role">Administrator</div>
+      </div>
+      <i class="fas fa-chevron-down ms-1" style="font-size:10px;color:var(--text-muted)"></i>
+    </div>
+    <div class="dropdown-menu dropdown-menu-end">
+      <a class="dropdown-item" href="#" onclick="showPage('settings')"><i class="fas fa-user-circle me-2 text-rangers"></i>Profile</a>
+      <a class="dropdown-item" href="#"><i class="fas fa-lock me-2 text-rangers"></i>Change Password</a>
+      <div class="dropdown-divider"></div>
+      <a class="dropdown-item text-danger" href="#"><i class="fas fa-sign-out-alt me-2"></i>Logout</a>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN CONTENT -->
+<main id="main">
+
+<!-- ============================= DASHBOARD ============================= -->
+<div class="page-section active" id="page-dashboard">
+  <div class="page-header">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item active">Dashboard</li></ol></nav>
+    <div class="d-flex align-items-center justify-content-between">
+      <h1><i class="fas fa-th-large me-2 text-gold"></i>System Dashboard</h1>
+      <div class="d-flex gap-2">
+        <select class="form-select form-select-sm" style="width:140px;font-size:12px;">
+          <option>June 2025</option><option>May 2025</option><option>April 2025</option>
+        </select>
+        <button class="btn btn-sm btn-rangers"><i class="fas fa-download me-1"></i>Export</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stat Cards Row 1 -->
+  <div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-4 col-6">
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="fas fa-building"></i></div>
+        <div><div class="stat-val">6</div><div class="stat-label">Total Buildings</div><div class="stat-change up"><i class="fas fa-arrow-up me-1"></i>+1 this year</div></div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-4 col-6">
+      <div class="stat-card">
+        <div class="stat-icon gold"><i class="fas fa-home"></i></div>
+        <div><div class="stat-val">248</div><div class="stat-label">Total Flats</div><div class="stat-change up"><i class="fas fa-arrow-up me-1"></i>+12 added</div></div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-4 col-6">
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="fas fa-user-check"></i></div>
+        <div><div class="stat-val">194</div><div class="stat-label">Occupied Flats</div><div class="stat-change up"><i class="fas fa-arrow-up me-1"></i>78.2% occupancy</div></div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-4 col-6">
+      <div class="stat-card">
+        <div class="stat-icon gold"><i class="fas fa-door-open"></i></div>
+        <div><div class="stat-val">54</div><div class="stat-label">Vacant Flats</div><div class="stat-change down"><i class="fas fa-arrow-down me-1"></i>21.8% vacant</div></div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-4 col-6">
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+        <div><div class="stat-val">812</div><div class="stat-label">Total Residents</div><div class="stat-change up"><i class="fas fa-arrow-up me-1"></i>+28 this month</div></div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-4 col-6">
+      <div class="stat-card">
+        <div class="stat-icon teal"><i class="fas fa-car"></i></div>
+        <div><div class="stat-val">286</div><div class="stat-label">Registered Vehicles</div><div class="stat-change up"><i class="fas fa-arrow-up me-1"></i>+9 this month</div></div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-4 col-6">
+      <div class="stat-card">
+        <div class="stat-icon red"><i class="fas fa-tools"></i></div>
+        <div><div class="stat-val">12</div><div class="stat-label">Open Tickets</div><div class="stat-change down"><i class="fas fa-arrow-up me-1"></i>8 high priority</div></div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-md-4 col-6">
+      <div class="stat-card">
+        <div class="stat-icon purple"><i class="fas fa-rupee-sign"></i></div>
+        <div><div class="stat-val">4.2L</div><div class="stat-label">Monthly Expenses</div><div class="stat-change down"><i class="fas fa-arrow-up me-1"></i>PKR 4,20,000</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-lg-5">
+      <div class="card h-100">
+        <div class="card-header"><div class="card-title"><i class="fas fa-chart-pie me-2 text-gold"></i>Occupancy Overview</div></div>
+        <div class="card-body d-flex flex-column align-items-center">
+          <div class="chart-wrap" style="height:200px;width:100%;max-width:260px;"><canvas id="occupancyChart"></canvas></div>
+          <div class="row w-100 mt-3 text-center">
+            <div class="col-4"><div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;color:var(--rangers-green)">194</div><div style="font-size:11px;color:var(--text-muted)">Occupied</div></div>
+            <div class="col-4"><div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;color:var(--rangers-accent)">54</div><div style="font-size:11px;color:var(--text-muted)">Vacant</div></div>
+            <div class="col-4"><div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;color:var(--info)">12</div><div style="font-size:11px;color:var(--text-muted)">Reserved</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="card h-100">
+        <div class="card-header"><div class="card-title"><i class="fas fa-chart-bar me-2 text-gold"></i>Monthly Expenses – 2025</div><button class="btn btn-sm btn-rangers-outline">Details</button></div>
+        <div class="card-body"><div class="chart-wrap"><canvas id="expenseChart"></canvas></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-header"><div class="card-title"><i class="fas fa-bolt me-2 text-gold"></i>Electricity Consumption (kWh)</div></div>
+        <div class="card-body"><div class="chart-wrap"><canvas id="utilityChart"></canvas></div></div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card h-100">
+        <div class="card-header"><div class="card-title"><i class="fas fa-building me-2 text-gold"></i>Block Occupancy</div></div>
+        <div class="card-body">
+          <div id="blockOccupancy"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Activity -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><i class="fas fa-clock me-2 text-gold"></i>Recent Activities</div>
+      <button class="btn btn-sm btn-rangers-outline">View All</button>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>#</th><th>Activity</th><th>User</th><th>Module</th><th>Date/Time</th><th>Status</th></tr></thead>
+          <tbody id="recentActivitiesTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= BUILDINGS ============================= -->
+<div class="page-section" id="page-buildings">
+  <div class="page-header">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item" onclick="showPage('dashboard')" style="cursor:pointer">Dashboard</li><li class="breadcrumb-item active">Buildings</li></ol></nav>
+    <div class="d-flex align-items-center justify-content-between">
+      <h1><i class="fas fa-building me-2 text-gold"></i>Building Management</h1>
+      <button class="btn btn-rangers" data-bs-toggle="modal" data-bs-target="#buildingModal"><i class="fas fa-plus me-2"></i>Add Building</button>
+    </div>
+  </div>
+  <div class="filter-bar">
+    <div class="search-wrap"><i class="fas fa-search"></i><input type="text" placeholder="Search buildings..."/></div>
+    <select class="form-select form-select-sm" style="width:140px"><option>All Sectors</option><option>Sindh Rangers</option><option>Punjab Rangers</option></select>
+    <select class="form-select form-select-sm" style="width:130px"><option>All Status</option><option>Active</option><option>Under Maintenance</option></select>
+    <button class="btn btn-sm btn-rangers"><i class="fas fa-search me-1"></i>Filter</button>
+  </div>
+  <div class="row g-3" id="buildingsGrid"></div>
+</div>
+
+<!-- ============================= FLATS ============================= -->
+<div class="page-section" id="page-flats">
+  <div class="page-header">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item" onclick="showPage('dashboard')" style="cursor:pointer">Dashboard</li><li class="breadcrumb-item active">Flats</li></ol></nav>
+    <div class="d-flex align-items-center justify-content-between">
+      <h1><i class="fas fa-home me-2 text-gold"></i>Flat Management</h1>
+      <button class="btn btn-rangers" data-bs-toggle="modal" data-bs-target="#flatModal"><i class="fas fa-plus me-2"></i>Add Flat</button>
+    </div>
+  </div>
+  <div class="filter-bar">
+    <div class="search-wrap"><i class="fas fa-search"></i><input type="text" placeholder="Search flat number..."/></div>
+    <select class="form-select form-select-sm" style="width:150px"><option>All Buildings</option><option>Jinnah Residency</option><option>Iqbal Block</option><option>Quaid Complex</option></select>
+    <select class="form-select form-select-sm" style="width:120px"><option>All Status</option><option>Occupied</option><option>Vacant</option><option>Maintenance</option><option>Reserved</option></select>
+    <select class="form-select form-select-sm" style="width:120px"><option>All Types</option><option>2-BHK</option><option>3-BHK</option><option>4-BHK</option></select>
+    <button class="btn btn-sm btn-rangers"><i class="fas fa-search me-1"></i>Filter</button>
+    <button class="btn btn-sm btn-rangers-outline ms-auto"><i class="fas fa-download me-1"></i>Export</button>
+  </div>
+  <div class="card">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>#</th><th>Flat No.</th><th>Building</th><th>Block</th><th>Floor</th><th>Type</th><th>Area (sqft)</th><th>Parking</th><th>Status</th><th>Occupant</th><th>Actions</th></tr></thead>
+          <tbody id="flatsTable"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-footer d-flex align-items-center justify-content-between">
+      <div style="font-size:12px;color:var(--text-muted)">Showing 1–15 of 248 entries</div>
+      <nav><ul class="pagination pagination-sm mb-0">
+        <li class="page-item disabled"><a class="page-link">«</a></li>
+        <li class="page-item active"><a class="page-link">1</a></li>
+        <li class="page-item"><a class="page-link">2</a></li>
+        <li class="page-item"><a class="page-link">3</a></li>
+        <li class="page-item"><a class="page-link">…</a></li>
+        <li class="page-item"><a class="page-link">17</a></li>
+        <li class="page-item"><a class="page-link">»</a></li>
+      </ul></nav>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= OCCUPANTS ============================= -->
+<div class="page-section" id="page-occupants">
+  <div class="page-header">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item" onclick="showPage('dashboard')" style="cursor:pointer">Dashboard</li><li class="breadcrumb-item active">Occupants</li></ol></nav>
+    <div class="d-flex align-items-center justify-content-between">
+      <h1><i class="fas fa-user-shield me-2 text-gold"></i>Occupant Management</h1>
+      <button class="btn btn-rangers" data-bs-toggle="modal" data-bs-target="#occupantModal"><i class="fas fa-plus me-2"></i>Add Occupant</button>
+    </div>
+  </div>
+  <div class="filter-bar">
+    <div class="search-wrap"><i class="fas fa-search"></i><input type="text" placeholder="Search by name, service no., CNIC..."/></div>
+    <select class="form-select form-select-sm" style="width:140px"><option>All Ranks</option><option>Major</option><option>Captain</option><option>Lt. Colonel</option><option>Subedar</option><option>Havildar</option></select>
+    <select class="form-select form-select-sm" style="width:150px"><option>All Buildings</option><option>Jinnah Residency</option><option>Iqbal Block</option><option>Quaid Complex</option></select>
+    <select class="form-select form-select-sm" style="width:120px"><option>All Status</option><option>Active</option><option>Transferred</option><option>Retired</option></select>
+    <button class="btn btn-sm btn-rangers"><i class="fas fa-search me-1"></i>Filter</button>
+  </div>
+  <div class="card">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>#</th><th>Svc. No.</th><th>Rank</th><th>Name</th><th>CNIC</th><th>Mobile</th><th>Flat</th><th>Allotment Date</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="occupantsTable"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-footer d-flex align-items-center justify-content-between">
+      <div style="font-size:12px;color:var(--text-muted)">Showing 1–15 of 194 entries</div>
+      <nav><ul class="pagination pagination-sm mb-0">
+        <li class="page-item disabled"><a class="page-link">«</a></li>
+        <li class="page-item active"><a class="page-link">1</a></li>
+        <li class="page-item"><a class="page-link">2</a></li>
+        <li class="page-item"><a class="page-link">3</a></li>
+        <li class="page-item"><a class="page-link">»</a></li>
+      </ul></nav>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= FAMILIES ============================= -->
+<div class="page-section" id="page-families">
+  <div class="page-header">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item" onclick="showPage('dashboard')" style="cursor:pointer">Dashboard</li><li class="breadcrumb-item active">Families</li></ol></nav>
+    <div class="d-flex align-items-center justify-content-between">
+      <h1><i class="fas fa-users me-2 text-gold"></i>Family Management</h1>
+      <button class="btn btn-rangers" data-bs-toggle="modal" data-bs-target="#familyModal"><i class="fas fa-plus me-2"></i>Add Member</button>
+    </div>
+  </div>
+  <div class="filter-bar">
+    <div class="search-wrap"><i class="fas fa-search"></i><input type="text" placeholder="Search family member..."/></div>
+    <select class="form-select form-select-sm" style="width:150px"><option>All Occupants</option><option>Maj. Ahmed Raza</option><option>Capt. Bilal Khan</option><option>Lt. Col. Tariq</option></select>
+    <select class="form-select form-select-sm" style="width:140px"><option>All Relations</option><option>Spouse</option><option>Son</option><option>Daughter</option><option>Parent</option></select>
+    <button class="btn btn-sm btn-rangers"><i class="fas fa-search me-1"></i>Filter</button>
+  </div>
+  <div class="card">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>#</th><th>Member Name</th><th>Relationship</th><th>Age</th><th>CNIC/B-Form</th><th>Contact</th><th>Occupant (HOH)</th><th>Flat</th><th>Actions</th></tr></thead>
+          <tbody id="familiesTable"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-footer"><div style="font-size:12px;color:var(--text-muted)">Showing 1–15 of 618 entries</div></div>
+  </div>
+</div>
+
+<!-- ============================= VEHICLES ============================= -->
+<div class="page-section" id="page-vehicles">
+  <div class="page-header">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item" onclick="showPage('dashboard')" style="cursor:pointer">Dashboard</li><li class="breadcrumb-item active">Vehicles</li></ol></nav>
+    <div class="d-flex align-items-center justify-content-between">
+      <h1><i class="fas fa-car me-2 text-gold"></i>Vehicle Management</h1>
+      <button class="btn btn-rangers" data-bs-toggle="modal" data-bs-target="#vehicleModal"><i class="fas fa-plus me-2"></i>Register Vehicle</button>
+    </div>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-md-3 col-6"><div class="stat-card"><div class="stat-icon teal"><i class="fas fa-car-side"></i></div><div><div class="stat-val">218</div><div class="stat-label">Cars</div></div></div></div>
+    <div class="col-md-3 col-6"><div class="stat-card"><div class="stat-icon green"><i class="fas fa-motorcycle"></i></div><div><div class="stat-val">54</div><div class="stat-label">Motorcycles</div></div></div></div>
+    <div class="col-md-3 col-6"><div class="stat-card"><div class="stat-icon blue"><i class="fas fa-truck"></i></div><div><div class="stat-val">14</div><div class="stat-label">SUV/Jeeps</div></div></div></div>
+    <div class="col-md-3 col-6"><div class="stat-card"><div class="stat-icon gold"><i class="fas fa-parking"></i></div><div><div class="stat-val">32</div><div class="stat-label">Free Slots</div></div></div></div>
+  </div>
+  <div class="filter-bar">
+    <div class="search-wrap"><i class="fas fa-search"></i><input type="text" placeholder="Search registration, make, model..."/></div>
+    <select class="form-select form-select-sm" style="width:130px"><option>All Types</option><option>Car</option><option>Motorcycle</option><option>SUV</option><option>Pickup</option></select>
+    <select class="form-select form-select-sm" style="width:150px"><option>All Buildings</option><option>Jinnah Residency</option><option>Iqbal Block</option></select>
+    <button class="btn btn-sm btn-rangers"><i class="fas fa-search me-1"></i>Filter</button>
+  </div>
+  <div class="card">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>#</th><th>Reg. No.</th><th>Type</th><th>Make/Model</th><th>Color</th><th>Year</th><th>Owner</th><th>Flat</th><th>Parking Slot</th><th>Actions</th></tr></thead>
+          <tbody id="vehiclesTable"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-footer"><div style="font-size:12px;color:var(--text-muted)">Showing 1–15 of 286 entries</div></div>
+  </div>
+</div>
+
+<!-- ============================= OCCUPANCY HISTORY ============================= -->
+<div class="page-section" id="page-history">
+  <div class="page-header">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item" onclick="showPage('dashboard')" style="cursor:pointer">Dashboard</li><li class="breadcrumb-item active">Occupancy History</li></ol></nav>
+    <h1><i class="fas fa-history me-2 text-gold"></i>Occupancy History</h1>
+  </div>
+  <div class="filter-bar">
+    <div class="search-wrap"><i class="fas fa-search"></i><input type="text" placeholder="Search flat or resident..."/></div>
+    <select class="form-select form-select-sm" style="width:150px"><option>All Flats</option><option>A-101</option><option>A-102</option><option>B-201</option><option>B-202</option></select>
+    <input type="date" class="form-control form-control-sm" style="width:140px" value="2020-01-01"/>
+    <input type="date" class="form-control form-control-sm" style="width:140px" value="2025-06-01"/>
+    <button class="btn btn-sm btn-rangers"><i class="fas fa-search me-1"></i>Filter</button>
+  </div>
+  <div class="row g-3" id="historyTimelines"></div>
+</div>
+
+<!-- ============================= ELECTRICITY ============================= -->
+<div class="page-section" id="page-electricity">
+  <div class="page-header">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item" onclick="showPage('dashboard')" style="cursor:pointer">Dashboard</li><li class="breadcrumb-item active">Electricity Bills</li></ol></nav>
+    <div class="d-flex align-items-center justify-content-between">
+      <h1><i class="fas fa-bolt me-2 text-gold"></i>Electricity Bills</h1>
+      <div class="d-flex gap-2">
+        <button class="btn btn-sm btn-rangers-outline" data-bs-toggle="modal" data-bs-target="#meterModal"><i class="fas fa-tachometer-alt me-1"></i>Add Reading</button>
+        <button class="btn btn-sm btn-rangers"><i class="fas fa-file-invoice me-1"></i>Generate Bills</button>
+      </div>
+    </div>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-md-3 col-6"><div class="stat-card"><div class="stat-icon green"><i class="fas fa-file-invoice-dollar"></i></div><div><div class="stat-val">194</div><div class="stat-label">Bills Generated</div></div></div></div>
+    <div class="col-md-3 col-6"><div class="stat-card"><div class="stat-icon gold"><i class="fas fa-check-circle"></i></div><div><div class="stat-val">167</div><div class="stat-label">Paid</div></div></div></div>
+    <div class="col-md-3 col-6"><div class="stat-card"><div class="stat-icon red"><i class="fas fa-exclamation-circle"></i></div><div><div class="stat-val">27</div><div class="stat-label">Pending</div></div></div></div>
+    <div class="col-md-3 col-6"><div class="stat-card"><div class="stat-icon blue"><i class="fas fa-rupee-sign"></i></div><div><div class="stat-val">3.8L</div><div class="stat-label">Total Amount</div></div></div></div>
+  </div>
+  <div class="filter-bar">
+    <div class="search-wrap"><i class="fas fa-search"></i><input type="text" placeholder="Search flat, meter no..."/></div>
+    <select class="form-select form-select-sm" style="width:120px"><option>June 2025</option><option>May 2025</option><option>April 2025</option></select>
+    <select class="form-select form-select-sm" style="width:120px"><option>All Status</option><option>Paid</option><option>Pending</option><option>Overdue</option></select>
+    <button class="btn btn-sm btn-rangers"><i class="fas fa-search me-1"></i>Filter</button>
+    <button class="btn btn-sm btn-rangers-outline ms-auto"><i class="fas fa-download me-1"></i>Export</button>
+  </div>
+  <div class="card">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>#</th><th>Flat</th><th>Occupant</th><th>Meter No.</th><th>Prev. Reading</th><th>Curr. Reading</th><th>Units</th><th>Rate/Unit</th><th>Amount (PKR)</th><th>Due Date</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="electricityTable"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-footer"><div style="font-size:12px;color:var(--text-muted)">Showing 1–15 of 194 bills</div></div>
+  </div>
+</div>
+
+<!-- ============================= MAINTENANCE ============================= -->
+<div class="page-section" id="page-maintenance">
+  <div class="page-header">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item" onclick="showPage('dashboard')" style="cursor:pointer">Dashboard</li><li class="breadcrumb-item active">Maintenance</li></ol></nav>
+    <div class="d-flex align-items-center justify-content-between">
+      <h1><i class="fas fa-tools me-2 text-gold"></i>Maintenance Management</h1>
+      <button class="btn btn-rangers" data-bs-toggle="modal" data-bs-target="#maintenanceModal"><i class="fas fa-plus me-2"></i>New Ticket</button>
+    </div>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-md-3 col-6"><div class="stat-card"><div class="stat-icon red"><i class="fas fa-ticket-alt"></i></div><div><div class="stat-val">12</div><div class="stat-label">Open Tickets</div></div></div></div>
+    <div class="col-md-3 col-6"><div class="stat-card"><div class="stat-icon gold"><i class="fas fa-spinner"></i></div><div><div class="stat-val">7</div><div class="stat-label">In Progress</div></div></div></div>
+    <div class="col-md-3 col-6"><div class="stat-card"><div class="stat-icon green"><i class="fas fa-check-double"></i></div><div><div class="stat-val">94</div><div class="stat-label">Resolved</div></div></div></div>
+    <div class="col-md-3 col-6"><div class="stat-card"><div class="stat-icon blue"><i class="fas fa-rupee-sign"></i></div><div><div class="stat-val">1.2L</div><div class="stat-label">Total Cost</div></div></div></div>
+  </div>
+  <div class="filter-bar">
+    <div class="search-wrap"><i class="fas fa-search"></i><input type="text" placeholder="Search ticket ID, flat..."/></div>
+    <select class="form-select form-select-sm" style="width:120px"><option>All Priority</option><option>High</option><option>Medium</option><option>Low</option></select>
+    <select class="form-select form-select-sm" style="width:120px"><option>All Status</option><option>Open</option><option>In Progress</option><option>Closed</option></select>
+    <select class="form-select form-select-sm" style="width:150px"><option>All Categories</option><option>Plumbing</option><option>Electrical</option><option>Civil</option><option>HVAC</option></select>
+    <button class="btn btn-sm btn-rangers"><i class="fas fa-search me-1"></i>Filter</button>
+  </div>
+  <div class="card">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>Ticket ID</th><th>Flat</th><th>Category</th><th>Issue</th><th>Priority</th><th>Assigned To</th><th>Cost (PKR)</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="maintenanceTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= EXPENSES ============================= -->
+<div class="page-section" id="page-expenses">
+  <div class="page-header">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item" onclick="showPage('dashboard')" style="cursor:pointer">Dashboard</li><li class="breadcrumb-item active">Area Expenses</li></ol></nav>
+    <div class="d-flex align-items-center justify-content-between">
+      <h1><i class="fas fa-receipt me-2 text-gold"></i>General Area Expenses</h1>
+      <button class="btn btn-rangers" data-bs-toggle="modal" data-bs-target="#expenseModal"><i class="fas fa-plus me-2"></i>Add Expense</button>
+    </div>
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-lg-7">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Expense Breakdown – June 2025</div></div>
+        <div class="card-body"><div class="chart-wrap"><canvas id="expensePieChart"></canvas></div></div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card h-100">
+        <div class="card-header"><div class="card-title">Summary</div></div>
+        <div class="card-body" id="expenseSummary"></div>
+      </div>
+    </div>
+  </div>
+  <div class="filter-bar">
+    <div class="search-wrap"><i class="fas fa-search"></i><input type="text" placeholder="Search expense..."/></div>
+    <select class="form-select form-select-sm" style="width:130px"><option>June 2025</option><option>May 2025</option><option>April 2025</option></select>
+    <select class="form-select form-select-sm" style="width:150px"><option>All Categories</option><option>Electricity</option><option>Water</option><option>Sanitation</option><option>Security</option><option>Horticulture</option></select>
+    <button class="btn btn-sm btn-rangers"><i class="fas fa-search me-1"></i>Filter</button>
+    <button class="btn btn-sm btn-rangers-outline ms-auto"><i class="fas fa-download me-1"></i>Export</button>
+  </div>
+  <div class="card">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>#</th><th>Date</th><th>Category</th><th>Description</th><th>Vendor/Contractor</th><th>Amount (PKR)</th><th>Payment Mode</th><th>Voucher No.</th><th>Actions</th></tr></thead>
+          <tbody id="expensesTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= VISITORS ============================= -->
+<div class="page-section" id="page-visitors">
+  <div class="page-header">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item" onclick="showPage('dashboard')" style="cursor:pointer">Dashboard</li><li class="breadcrumb-item active">Visitors</li></ol></nav>
+    <div class="d-flex align-items-center justify-content-between">
+      <h1><i class="fas fa-id-badge me-2 text-gold"></i>Visitor Management</h1>
+      <button class="btn btn-rangers" data-bs-toggle="modal" data-bs-target="#visitorModal"><i class="fas fa-plus me-2"></i>Log Visitor</button>
+    </div>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-md-4 col-6"><div class="stat-card"><div class="stat-icon blue"><i class="fas fa-user-clock"></i></div><div><div class="stat-val">28</div><div class="stat-label">Inside Now</div></div></div></div>
+    <div class="col-md-4 col-6"><div class="stat-card"><div class="stat-icon green"><i class="fas fa-calendar-day"></i></div><div><div class="stat-val">142</div><div class="stat-label">Today's Visitors</div></div></div></div>
+    <div class="col-md-4 col-6"><div class="stat-card"><div class="stat-icon gold"><i class="fas fa-calendar-week"></i></div><div><div class="stat-val">876</div><div class="stat-label">This Month</div></div></div></div>
+  </div>
+  <div class="filter-bar">
+    <div class="search-wrap"><i class="fas fa-search"></i><input type="text" placeholder="Search visitor name, CNIC..."/></div>
+    <input type="date" class="form-control form-control-sm" style="width:140px" value="2025-06-08"/>
+    <select class="form-select form-select-sm" style="width:120px"><option>All Status</option><option>Inside</option><option>Checked Out</option></select>
+    <button class="btn btn-sm btn-rangers"><i class="fas fa-search me-1"></i>Filter</button>
+  </div>
+  <div id="visitorsList"></div>
+</div>
+
+<!-- ============================= DOCUMENTS ============================= -->
+<div class="page-section" id="page-documents">
+  <div class="page-header">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item" onclick="showPage('dashboard')" style="cursor:pointer">Dashboard</li><li class="breadcrumb-item active">Documents</li></ol></nav>
+    <div class="d-flex align-items-center justify-content-between">
+      <h1><i class="fas fa-folder-open me-2 text-gold"></i>Document Management</h1>
+      <button class="btn btn-rangers" data-bs-toggle="modal" data-bs-target="#docUploadModal"><i class="fas fa-upload me-2"></i>Upload Document</button>
+    </div>
+  </div>
+  <div class="filter-bar">
+    <div class="search-wrap"><i class="fas fa-search"></i><input type="text" placeholder="Search documents..."/></div>
+    <select class="form-select form-select-sm" style="width:160px"><option>All Types</option><option>CNIC</option><option>Service Card</option><option>Allocation Letter</option><option>Transfer Order</option><option>NOC</option></select>
+    <select class="form-select form-select-sm" style="width:160px"><option>All Occupants</option></select>
+    <button class="btn btn-sm btn-rangers"><i class="fas fa-search me-1"></i>Filter</button>
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-12"><h6 class="text-rangers fw-bold mb-2"><i class="fas fa-user me-1"></i>Maj. Ahmed Raza – A-102, Jinnah Residency</h6></div>
+    <div id="documentGrid"></div>
+  </div>
+</div>
+
+<!-- ============================= REPORTS ============================= -->
+<div class="page-section" id="page-reports">
+  <div class="page-header">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item" onclick="showPage('dashboard')" style="cursor:pointer">Dashboard</li><li class="breadcrumb-item active">Reports</li></ol></nav>
+    <h1><i class="fas fa-chart-bar me-2 text-gold"></i>Reports &amp; Analytics</h1>
+  </div>
+  <div class="row g-3 mb-4" id="reportsList"></div>
+  <div class="card mt-2">
+    <div class="card-header">
+      <div class="card-title"><i class="fas fa-file-alt me-2 text-gold"></i>Occupancy Report – June 2025</div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-sm btn-rangers-outline"><i class="fas fa-print me-1"></i>Print</button>
+        <button class="btn btn-sm btn-rangers"><i class="fas fa-file-pdf me-1"></i>Export PDF</button>
+        <button class="btn btn-sm btn-gold"><i class="fas fa-file-excel me-1"></i>Export Excel</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="row g-3 mb-3">
+        <div class="col-md-3"><div style="background:var(--rangers-surface);border-radius:8px;padding:14px;text-align:center;"><div style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;color:var(--rangers-green)">78.2%</div><div style="font-size:12px;color:var(--text-muted)">Overall Occupancy</div></div></div>
+        <div class="col-md-3"><div style="background:var(--rangers-surface);border-radius:8px;padding:14px;text-align:center;"><div style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;color:var(--rangers-accent)">54</div><div style="font-size:12px;color:var(--text-muted)">Vacant Flats</div></div></div>
+        <div class="col-md-3"><div style="background:var(--rangers-surface);border-radius:8px;padding:14px;text-align:center;"><div style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;color:var(--info)">12</div><div style="font-size:12px;color:var(--text-muted)">Open Maintenance</div></div></div>
+        <div class="col-md-3"><div style="background:var(--rangers-surface);border-radius:8px;padding:14px;text-align:center;"><div style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;color:var(--danger)">27</div><div style="font-size:12px;color:var(--text-muted)">Pending Bills</div></div></div>
+      </div>
+      <div class="chart-wrap"><canvas id="reportChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= SETTINGS ============================= -->
+<div class="page-section" id="page-settings">
+  <div class="page-header">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item" onclick="showPage('dashboard')" style="cursor:pointer">Dashboard</li><li class="breadcrumb-item active">Settings</li></ol></nav>
+    <h1><i class="fas fa-cog me-2 text-gold"></i>System Settings</h1>
+  </div>
+  <div class="row g-3">
+    <div class="col-lg-3">
+      <div class="card">
+        <div class="card-body p-2 settings-sidebar">
+          <a href="#" class="active"><i class="fas fa-user-circle me-2"></i>User Profile</a>
+          <a href="#"><i class="fas fa-building me-2"></i>Organization Info</a>
+          <a href="#"><i class="fas fa-shield-alt me-2"></i>Roles &amp; Permissions</a>
+          <a href="#"><i class="fas fa-users-cog me-2"></i>User Accounts</a>
+          <a href="#"><i class="fas fa-bell me-2"></i>Notifications</a>
+          <a href="#"><i class="fas fa-rupee-sign me-2"></i>Bill Rates</a>
+          <a href="#"><i class="fas fa-database me-2"></i>Backup &amp; Restore</a>
+          <a href="#"><i class="fas fa-info-circle me-2"></i>System Info</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-9">
+      <div class="card">
+        <div class="card-header"><div class="card-title">User Profile</div><button class="btn btn-sm btn-rangers">Save Changes</button></div>
+        <div class="card-body">
+          <div class="d-flex align-items-center gap-4 mb-4 p-3" style="background:var(--rangers-surface);border-radius:10px;">
+            <div style="width:80px;height:80px;background:var(--rangers-green);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;font-weight:700;flex-shrink:0;">MA</div>
+            <div>
+              <div style="font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;color:var(--rangers-green)">Major Ahmed Raza</div>
+              <div style="font-size:12px;color:var(--text-muted)">System Administrator &nbsp;|&nbsp; Service No: PR-4872 &nbsp;|&nbsp; Last Login: 08 Jun 2025, 09:14 AM</div>
+              <button class="btn btn-sm btn-rangers-outline mt-2"><i class="fas fa-camera me-1"></i>Change Photo</button>
+            </div>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Full Name</label><input type="text" class="form-control" value="Major Ahmed Raza"/></div>
+            <div class="col-md-6"><label class="form-label">Service Number</label><input type="text" class="form-control" value="PR-4872"/></div>
+            <div class="col-md-6"><label class="form-label">Rank</label><input type="text" class="form-control" value="Major"/></div>
+            <div class="col-md-6"><label class="form-label">CNIC</label><input type="text" class="form-control" value="42101-1234567-9"/></div>
+            <div class="col-md-6"><label class="form-label">Mobile</label><input type="text" class="form-control" value="0300-2345678"/></div>
+            <div class="col-md-6"><label class="form-label">Email</label><input type="email" class="form-control" value="ahmed.raza@rangers.gov.pk"/></div>
+            <div class="col-md-6"><label class="form-label">Designation</label><input type="text" class="form-control" value="Estate Officer"/></div>
+            <div class="col-md-6"><label class="form-label">Role</label><select class="form-select"><option selected>System Administrator</option><option>Manager</option><option>Viewer</option></select></div>
+          </div>
+          <hr class="my-3"/>
+          <h6 class="text-rangers fw-bold mb-3">Change Password</h6>
+          <div class="row g-3">
+            <div class="col-md-4"><label class="form-label">Current Password</label><input type="password" class="form-control" placeholder="••••••••"/></div>
+            <div class="col-md-4"><label class="form-label">New Password</label><input type="password" class="form-control" placeholder="••••••••"/></div>
+            <div class="col-md-4"><label class="form-label">Confirm Password</label><input type="password" class="form-control" placeholder="••••••••"/></div>
+          </div>
+          <hr class="my-3"/>
+          <h6 class="text-rangers fw-bold mb-3">Electricity Rate Settings</h6>
+          <div class="row g-3">
+            <div class="col-md-3"><label class="form-label">Rate per Unit (PKR)</label><input type="number" class="form-control" value="28"/></div>
+            <div class="col-md-3"><label class="form-label">Fixed Charges (PKR)</label><input type="number" class="form-control" value="500"/></div>
+            <div class="col-md-3"><label class="form-label">Tax (%)</label><input type="number" class="form-control" value="17"/></div>
+            <div class="col-md-3"><label class="form-label">Bill Due Days</label><input type="number" class="form-control" value="15"/></div>
+          </div>
+        </div>
+      </div>
+      <!-- Roles & Permissions -->
+      <div class="card mt-3">
+        <div class="card-header"><div class="card-title">Roles &amp; Permissions</div><button class="btn btn-sm btn-rangers"><i class="fas fa-plus me-1"></i>Add Role</button></div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead><tr><th>Role</th><th>Buildings</th><th>Flats</th><th>Occupants</th><th>Bills</th><th>Reports</th><th>Settings</th><th>Actions</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Administrator</strong></td><td><i class="fas fa-check-circle text-success"></i></td><td><i class="fas fa-check-circle text-success"></i></td><td><i class="fas fa-check-circle text-success"></i></td><td><i class="fas fa-check-circle text-success"></i></td><td><i class="fas fa-check-circle text-success"></i></td><td><i class="fas fa-check-circle text-success"></i></td><td><button class="table-action-btn"><i class="fas fa-edit"></i></button></td></tr>
+                <tr><td><strong>Manager</strong></td><td><i class="fas fa-check-circle text-success"></i></td><td><i class="fas fa-check-circle text-success"></i></td><td><i class="fas fa-check-circle text-success"></i></td><td><i class="fas fa-check-circle text-success"></i></td><td><i class="fas fa-check-circle text-success"></i></td><td><i class="fas fa-times-circle text-danger"></i></td><td><button class="table-action-btn"><i class="fas fa-edit"></i></button></td></tr>
+                <tr><td><strong>Viewer</strong></td><td><i class="fas fa-check-circle text-success"></i></td><td><i class="fas fa-check-circle text-success"></i></td><td><i class="fas fa-eye text-info"></i></td><td><i class="fas fa-eye text-info"></i></td><td><i class="fas fa-check-circle text-success"></i></td><td><i class="fas fa-times-circle text-danger"></i></td><td><button class="table-action-btn"><i class="fas fa-edit"></i></button></td></tr>
+                <tr><td><strong>Maintenance Staff</strong></td><td><i class="fas fa-times-circle text-danger"></i></td><td><i class="fas fa-eye text-info"></i></td><td><i class="fas fa-times-circle text-danger"></i></td><td><i class="fas fa-times-circle text-danger"></i></td><td><i class="fas fa-times-circle text-danger"></i></td><td><i class="fas fa-times-circle text-danger"></i></td><td><button class="table-action-btn"><i class="fas fa-edit"></i></button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main><!-- /main -->
+
+<!-- ======================= MODALS ======================= -->
+
+<!-- Building Modal -->
+<div class="modal fade" id="buildingModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="fas fa-building me-2"></i>Add New Building</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label">Building Name</label><input type="text" class="form-control" placeholder="e.g. Jinnah Residency"/></div>
+          <div class="col-md-6"><label class="form-label">Building Code</label><input type="text" class="form-control" placeholder="e.g. JR-01"/></div>
+          <div class="col-md-4"><label class="form-label">Total Floors</label><input type="number" class="form-control" placeholder="5"/></div>
+          <div class="col-md-4"><label class="form-label">Blocks</label><input type="text" class="form-control" placeholder="A, B, C"/></div>
+          <div class="col-md-4"><label class="form-label">Total Flats</label><input type="number" class="form-control" placeholder="48"/></div>
+          <div class="col-md-6"><label class="form-label">Construction Year</label><input type="number" class="form-control" placeholder="2010"/></div>
+          <div class="col-md-6"><label class="form-label">Location / Sector</label><input type="text" class="form-control" placeholder="Karachi, Sindh"/></div>
+          <div class="col-12"><label class="form-label">Full Address</label><textarea class="form-control" rows="2" placeholder="Rangers Headquarters, Clifton, Karachi"></textarea></div>
+          <div class="col-md-6"><label class="form-label">Status</label><select class="form-select"><option>Active</option><option>Under Maintenance</option><option>Inactive</option></select></div>
+          <div class="col-md-6"><label class="form-label">Caretaker / JCO</label><input type="text" class="form-control" placeholder="Name of assigned JCO"/></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-rangers">Save Building</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Flat Modal -->
+<div class="modal fade" id="flatModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="fas fa-home me-2"></i>Add New Flat</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-4"><label class="form-label">Flat Number</label><input type="text" class="form-control" placeholder="e.g. A-101"/></div>
+          <div class="col-md-4"><label class="form-label">Building</label><select class="form-select"><option>Jinnah Residency</option><option>Iqbal Block</option><option>Quaid Complex</option><option>Liaquat Towers</option></select></div>
+          <div class="col-md-4"><label class="form-label">Block</label><select class="form-select"><option>Block A</option><option>Block B</option><option>Block C</option><option>Block D</option></select></div>
+          <div class="col-md-4"><label class="form-label">Floor</label><select class="form-select"><option>Ground Floor</option><option>1st Floor</option><option>2nd Floor</option><option>3rd Floor</option><option>4th Floor</option></select></div>
+          <div class="col-md-4"><label class="form-label">Flat Type</label><select class="form-select"><option>2-BHK</option><option>3-BHK</option><option>4-BHK</option><option>Studio</option></select></div>
+          <div class="col-md-4"><label class="form-label">Status</label><select class="form-select"><option>Vacant</option><option>Occupied</option><option>Maintenance</option><option>Reserved</option></select></div>
+          <div class="col-md-4"><label class="form-label">Area (sqft)</label><input type="number" class="form-control" placeholder="1200"/></div>
+          <div class="col-md-4"><label class="form-label">Parking Slots</label><input type="number" class="form-control" placeholder="1"/></div>
+          <div class="col-md-4"><label class="form-label">Meter Number</label><input type="text" class="form-control" placeholder="KE-1234567"/></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-rangers">Save Flat</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Occupant Modal -->
+<div class="modal fade" id="occupantModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="fas fa-user-shield me-2"></i>Add Occupant</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-4"><label class="form-label">Service Number</label><input type="text" class="form-control" placeholder="PR-XXXXX"/></div>
+          <div class="col-md-4"><label class="form-label">Rank</label><select class="form-select"><option>Major</option><option>Captain</option><option>Lt. Colonel</option><option>Colonel</option><option>Subedar</option><option>Havildar</option><option>Naik</option></select></div>
+          <div class="col-md-4"><label class="form-label">Full Name</label><input type="text" class="form-control" placeholder="Full Name"/></div>
+          <div class="col-md-6"><label class="form-label">CNIC</label><input type="text" class="form-control" placeholder="XXXXX-XXXXXXX-X"/></div>
+          <div class="col-md-6"><label class="form-label">Mobile Number</label><input type="text" class="form-control" placeholder="03XX-XXXXXXX"/></div>
+          <div class="col-md-4"><label class="form-label">Assigned Flat</label><select class="form-select"><option>A-101</option><option>A-102</option><option>B-201</option><option>B-202</option><option>C-301</option></select></div>
+          <div class="col-md-4"><label class="form-label">Allotment Date</label><input type="date" class="form-control"/></div>
+          <div class="col-md-4"><label class="form-label">Status</label><select class="form-select"><option>Active</option><option>Transferred</option><option>Retired</option></select></div>
+          <div class="col-12"><label class="form-label">Allotment Letter No.</label><input type="text" class="form-control" placeholder="PR/EST/2025/XXX"/></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-rangers">Save Occupant</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Family Modal -->
+<div class="modal fade" id="familyModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="fas fa-users me-2"></i>Add Family Member</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-12"><label class="form-label">Head of Household (Occupant)</label><select class="form-select"><option>Maj. Ahmed Raza – A-102</option><option>Capt. Bilal Khan – B-204</option><option>Lt. Col. Tariq Mahmood – C-301</option></select></div>
+          <div class="col-md-6"><label class="form-label">Member Name</label><input type="text" class="form-control"/></div>
+          <div class="col-md-6"><label class="form-label">Relationship</label><select class="form-select"><option>Spouse</option><option>Son</option><option>Daughter</option><option>Father</option><option>Mother</option><option>Other</option></select></div>
+          <div class="col-md-4"><label class="form-label">Age</label><input type="number" class="form-control"/></div>
+          <div class="col-md-8"><label class="form-label">CNIC / B-Form No.</label><input type="text" class="form-control" placeholder="XXXXX-XXXXXXX-X"/></div>
+          <div class="col-12"><label class="form-label">Contact Number</label><input type="text" class="form-control" placeholder="03XX-XXXXXXX"/></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-rangers">Save Member</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Vehicle Modal -->
+<div class="modal fade" id="vehicleModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="fas fa-car me-2"></i>Register Vehicle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-4"><label class="form-label">Vehicle Type</label><select class="form-select"><option>Car</option><option>Motorcycle</option><option>SUV</option><option>Pickup</option><option>Van</option></select></div>
+          <div class="col-md-4"><label class="form-label">Registration No.</label><input type="text" class="form-control" placeholder="LE-XXXX"/></div>
+          <div class="col-md-4"><label class="form-label">Make</label><input type="text" class="form-control" placeholder="Toyota"/></div>
+          <div class="col-md-4"><label class="form-label">Model</label><input type="text" class="form-control" placeholder="Corolla"/></div>
+          <div class="col-md-4"><label class="form-label">Year</label><input type="number" class="form-control" placeholder="2022"/></div>
+          <div class="col-md-4"><label class="form-label">Color</label><input type="text" class="form-control" placeholder="White"/></div>
+          <div class="col-md-6"><label class="form-label">Owner (Occupant)</label><select class="form-select"><option>Maj. Ahmed Raza – A-102</option><option>Capt. Bilal Khan – B-204</option><option>Lt. Col. Tariq Mahmood – C-301</option></select></div>
+          <div class="col-md-6"><label class="form-label">Parking Slot</label><input type="text" class="form-control" placeholder="P-A-12"/></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-rangers">Register Vehicle</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Electricity / Meter Modal -->
+<div class="modal fade" id="meterModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="fas fa-tachometer-alt me-2"></i>Add Meter Reading</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-12"><label class="form-label">Flat</label><select class="form-select"><option>A-101 – KE-1234567</option><option>A-102 – KE-1234568</option><option>B-201 – KE-2234567</option></select></div>
+          <div class="col-md-6"><label class="form-label">Reading Month</label><select class="form-select"><option>June 2025</option><option>May 2025</option></select></div>
+          <div class="col-md-6"><label class="form-label">Reading Date</label><input type="date" class="form-control" value="2025-06-08"/></div>
+          <div class="col-md-6"><label class="form-label">Previous Reading</label><input type="number" class="form-control" placeholder="4520"/></div>
+          <div class="col-md-6"><label class="form-label">Current Reading</label><input type="number" class="form-control" placeholder="4820"/></div>
+          <div class="col-md-6"><label class="form-label">Units Consumed</label><input type="number" class="form-control" placeholder="300" readonly style="background:var(--rangers-surface)"/></div>
+          <div class="col-md-6"><label class="form-label">Calculated Amount (PKR)</label><input type="text" class="form-control" placeholder="Auto-calculated" readonly style="background:var(--rangers-surface)"/></div>
+          <div class="col-12"><label class="form-label">Due Date</label><input type="date" class="form-control" value="2025-06-23"/></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-rangers">Save Reading</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Maintenance Modal -->
+<div class="modal fade" id="maintenanceModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="fas fa-tools me-2"></i>New Maintenance Ticket</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label">Flat / Location</label><select class="form-select"><option>A-101</option><option>A-102</option><option>B-201</option><option>Common Area</option><option>Lobby</option></select></div>
+          <div class="col-md-6"><label class="form-label">Category</label><select class="form-select"><option>Plumbing</option><option>Electrical</option><option>Civil / Structure</option><option>HVAC</option><option>Lift</option><option>Horticulture</option></select></div>
+          <div class="col-12"><label class="form-label">Issue Description</label><textarea class="form-control" rows="3" placeholder="Describe the problem in detail..."></textarea></div>
+          <div class="col-md-4"><label class="form-label">Priority</label><select class="form-select"><option>High</option><option>Medium</option><option>Low</option></select></div>
+          <div class="col-md-4"><label class="form-label">Assigned Staff</label><select class="form-select"><option>Muhammad Irfan</option><option>Ghulam Hussain</option><option>Raza Ali</option><option>Naveed Ahmed</option></select></div>
+          <div class="col-md-4"><label class="form-label">Estimated Cost (PKR)</label><input type="number" class="form-control" placeholder="5000"/></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-rangers">Create Ticket</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Expense Modal -->
+<div class="modal fade" id="expenseModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="fas fa-receipt me-2"></i>Add Expense</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label">Date</label><input type="date" class="form-control" value="2025-06-08"/></div>
+          <div class="col-md-6"><label class="form-label">Category</label><select class="form-select"><option>Electricity (Common)</option><option>Water / KWSB</option><option>Sanitation</option><option>Security</option><option>Horticulture</option><option>Repair & Maintenance</option><option>Fumigation</option><option>Other</option></select></div>
+          <div class="col-12"><label class="form-label">Description</label><input type="text" class="form-control" placeholder="Expense description..."/></div>
+          <div class="col-md-6"><label class="form-label">Vendor / Contractor</label><input type="text" class="form-control" placeholder="Company / Person name"/></div>
+          <div class="col-md-6"><label class="form-label">Amount (PKR)</label><input type="number" class="form-control" placeholder="25000"/></div>
+          <div class="col-md-6"><label class="form-label">Payment Mode</label><select class="form-select"><option>Cash</option><option>Cheque</option><option>Bank Transfer</option></select></div>
+          <div class="col-md-6"><label class="form-label">Voucher / Ref. No.</label><input type="text" class="form-control" placeholder="VCH-2025-XXX"/></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-rangers">Save Expense</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Visitor Modal -->
+<div class="modal fade" id="visitorModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="fas fa-id-badge me-2"></i>Log Visitor</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label">Visitor Name</label><input type="text" class="form-control"/></div>
+          <div class="col-md-6"><label class="form-label">CNIC</label><input type="text" class="form-control" placeholder="XXXXX-XXXXXXX-X"/></div>
+          <div class="col-md-6"><label class="form-label">Mobile</label><input type="text" class="form-control"/></div>
+          <div class="col-md-6"><label class="form-label">Vehicle No. (if any)</label><input type="text" class="form-control" placeholder="LE-XXXX"/></div>
+          <div class="col-md-6"><label class="form-label">Visiting</label><select class="form-select"><option>Maj. Ahmed Raza – A-102</option><option>Capt. Bilal Khan – B-204</option><option>Lt. Col. Tariq Mahmood – C-301</option></select></div>
+          <div class="col-md-6"><label class="form-label">Purpose</label><select class="form-select"><option>Personal Visit</option><option>Delivery</option><option>Service/Repair</option><option>Official</option><option>Other</option></select></div>
+          <div class="col-md-6"><label class="form-label">Check-In Time</label><input type="datetime-local" class="form-control"/></div>
+          <div class="col-md-6"><label class="form-label">Expected Check-Out</label><input type="datetime-local" class="form-control"/></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-rangers">Log Entry</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Doc Upload Modal -->
+<div class="modal fade" id="docUploadModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="fas fa-upload me-2"></i>Upload Document</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-12"><label class="form-label">Occupant</label><select class="form-select"><option>Maj. Ahmed Raza – A-102</option><option>Capt. Bilal Khan – B-204</option></select></div>
+          <div class="col-md-6"><label class="form-label">Document Type</label><select class="form-select"><option>CNIC</option><option>Service Card</option><option>Allocation Letter</option><option>Transfer Order</option><option>NOC</option><option>Other</option></select></div>
+          <div class="col-md-6"><label class="form-label">Document Date</label><input type="date" class="form-control"/></div>
+          <div class="col-12"><label class="form-label">Upload File</label><input type="file" class="form-control"/></div>
+          <div class="col-12"><label class="form-label">Remarks</label><textarea class="form-control" rows="2" placeholder="Optional remarks..."></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-rangers">Upload</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SCRIPTS ===================== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script>
+// =================== DUMMY DATA ===================
+const buildings=[
+  {id:'JR-01',name:'Jinnah Residency',blocks:'A, B',floors:5,flats:48,occupied:40,location:'Clifton, Karachi',year:2008,caretaker:'Nb. Subedar Arif',status:'Active'},
+  {id:'IB-01',name:'Iqbal Block',blocks:'C, D',floors:4,flats:40,occupied:32,location:'Gulshan-e-Iqbal, Karachi',year:2012,caretaker:'Nb. Subedar Rasheed',status:'Active'},
+  {id:'QC-01',name:'Quaid Complex',blocks:'E',floors:6,flats:60,occupied:50,location:'Garden East, Karachi',year:2015,caretaker:'Hav. Shahbaz',status:'Active'},
+  {id:'LT-01',name:'Liaquat Towers',blocks:'F, G',floors:4,flats:40,occupied:28,location:'Saddar, Karachi',year:2005,caretaker:'Nb. Subedar Khalid',status:'Under Maintenance'},
+  {id:'FA-01',name:'Fatima Apartments',blocks:'H',floors:5,flats:40,occupied:30,location:'North Nazimabad, Karachi',year:2018,caretaker:'Hav. Imran',status:'Active'},
+  {id:'ZB-01',name:'Zafar Block',blocks:'I, J',floors:3,flats:20,occupied:14,location:'Korangi, Karachi',year:2020,caretaker:'Hav. Usman',status:'Active'},
+];
+
+const flats=[
+  {no:'A-101',building:'Jinnah Residency',block:'A',floor:'1st',type:'3-BHK',area:1450,parking:2,status:'Occupied',occupant:'Lt. Col. Tariq Mahmood'},
+  {no:'A-102',building:'Jinnah Residency',block:'A',floor:'1st',type:'3-BHK',area:1450,parking:1,status:'Occupied',occupant:'Maj. Ahmed Raza'},
+  {no:'A-103',building:'Jinnah Residency',block:'A',floor:'1st',type:'2-BHK',area:1100,parking:1,status:'Vacant',occupant:'–'},
+  {no:'A-201',building:'Jinnah Residency',block:'A',floor:'2nd',type:'3-BHK',area:1450,parking:2,status:'Occupied',occupant:'Capt. Sohail Akhtar'},
+  {no:'A-202',building:'Jinnah Residency',block:'A',floor:'2nd',type:'2-BHK',area:1100,parking:1,status:'Maintenance',occupant:'–'},
+  {no:'B-101',building:'Jinnah Residency',block:'B',floor:'1st',type:'4-BHK',area:1800,parking:2,status:'Occupied',occupant:'Col. Waseem Baig'},
+  {no:'B-201',building:'Jinnah Residency',block:'B',floor:'2nd',type:'3-BHK',area:1450,parking:1,status:'Occupied',occupant:'Subedar Ghulam Nabi'},
+  {no:'B-202',building:'Jinnah Residency',block:'B',floor:'2nd',type:'2-BHK',area:1100,parking:1,status:'Reserved',occupant:'Pending Allotment'},
+  {no:'B-203',building:'Jinnah Residency',block:'B',floor:'2nd',type:'3-BHK',area:1450,parking:1,status:'Occupied',occupant:'Capt. Bilal Khan'},
+  {no:'B-204',building:'Jinnah Residency',block:'B',floor:'2nd',type:'2-BHK',area:1100,parking:1,status:'Vacant',occupant:'–'},
+  {no:'C-301',building:'Iqbal Block',block:'C',floor:'3rd',type:'3-BHK',area:1350,parking:1,status:'Occupied',occupant:'Maj. Faisal Siddiqui'},
+  {no:'C-302',building:'Iqbal Block',block:'C',floor:'3rd',type:'3-BHK',area:1350,parking:2,status:'Occupied',occupant:'Capt. Zain ul Abidin'},
+  {no:'D-101',building:'Iqbal Block',block:'D',floor:'1st',type:'2-BHK',area:1050,parking:1,status:'Vacant',occupant:'–'},
+  {no:'D-201',building:'Iqbal Block',block:'D',floor:'2nd',type:'3-BHK',area:1350,parking:1,status:'Occupied',occupant:'Lt. Col. Arshad Saeed'},
+  {no:'E-101',building:'Quaid Complex',block:'E',floor:'1st',type:'4-BHK',area:2000,parking:2,status:'Occupied',occupant:'Brig. (R) Saeed Ahmed'},
+];
+
+const occupants=[
+  {svc:'PR-4872',rank:'Major',name:'Ahmed Raza',cnic:'42101-1234567-9',mobile:'0300-2345678',flat:'A-102',date:'15 Jan 2023',status:'Active'},
+  {svc:'PR-5120',rank:'Capt.',name:'Bilal Khan',cnic:'42201-9876543-1',mobile:'0312-3456789',flat:'B-203',date:'01 Mar 2024',status:'Active'},
+  {svc:'PR-3841',rank:'Lt. Col.',name:'Tariq Mahmood',cnic:'42301-1122334-5',mobile:'0321-4567890',flat:'A-101',date:'10 Jun 2021',status:'Active'},
+  {svc:'PR-2900',rank:'Col.',name:'Waseem Baig',cnic:'42401-5566778-2',mobile:'0333-5678901',flat:'B-101',date:'05 Feb 2020',status:'Active'},
+  {svc:'PR-6011',rank:'Capt.',name:'Sohail Akhtar',cnic:'42501-2233445-7',mobile:'0345-6789012',flat:'A-201',date:'20 Aug 2024',status:'Active'},
+  {svc:'PR-4400',rank:'Maj.',name:'Faisal Siddiqui',cnic:'42101-3344556-3',mobile:'0300-7890123',flat:'C-301',date:'12 Nov 2022',status:'Active'},
+  {svc:'PR-5588',rank:'Subedar',name:'Ghulam Nabi',cnic:'42601-4455667-8',mobile:'0332-8901234',flat:'B-201',date:'01 Apr 2023',status:'Active'},
+  {svc:'PR-7890',rank:'Capt.',name:'Zain ul Abidin',cnic:'42701-5566778-4',mobile:'0341-9012345',flat:'C-302',date:'15 Jan 2025',status:'Active'},
+  {svc:'PR-3310',rank:'Lt. Col.',name:'Arshad Saeed',cnic:'42101-6677889-6',mobile:'0300-0123456',flat:'D-201',date:'08 Sep 2022',status:'Active'},
+  {svc:'PR-1100',rank:'Brig.(R)',name:'Saeed Ahmed',cnic:'42201-7788990-0',mobile:'0313-1234567',flat:'E-101',date:'22 Mar 2019',status:'Retired'},
+];
+
+const families=[
+  {name:'Sana Raza',rel:'Spouse',age:35,cnic:'42101-1234568-1',contact:'0300-2345679',hoh:'Maj. Ahmed Raza',flat:'A-102'},
+  {name:'Ali Raza',rel:'Son',age:10,cnic:'BF-42101-XXXX',contact:'–',hoh:'Maj. Ahmed Raza',flat:'A-102'},
+  {name:'Sara Khan',rel:'Spouse',age:29,cnic:'42201-9876544-3',contact:'0312-3456780',hoh:'Capt. Bilal Khan',flat:'B-203'},
+  {name:'Hina Mahmood',rel:'Spouse',age:38,cnic:'42301-1122335-7',contact:'0321-4567891',hoh:'Lt. Col. Tariq',flat:'A-101'},
+  {name:'Omar Mahmood',rel:'Son',age:15,cnic:'BF-42301-XXXX',contact:'–',hoh:'Lt. Col. Tariq',flat:'A-101'},
+  {name:'Ayesha Baig',rel:'Spouse',age:42,cnic:'42401-5566779-4',contact:'0333-5678902',hoh:'Col. Waseem Baig',flat:'B-101'},
+  {name:'Zara Siddiqui',rel:'Spouse',age:30,cnic:'42101-3344557-5',contact:'0300-7890124',hoh:'Maj. Faisal',flat:'C-301'},
+  {name:'Ibrahim Nabi',rel:'Son',age:8,cnic:'BF-42601-XXXX',contact:'–',hoh:'Sub. Ghulam Nabi',flat:'B-201'},
+];
+
+const vehicles=[
+  {reg:'LE-7823',type:'Car',make:'Toyota',model:'Corolla',color:'White',year:2021,owner:'Maj. Ahmed Raza',flat:'A-102',slot:'P-A-12'},
+  {reg:'LE-4512',type:'Car',make:'Honda',model:'Civic',color:'Silver',year:2022,owner:'Capt. Bilal Khan',flat:'B-203',slot:'P-B-04'},
+  {reg:'LZN-8800',type:'SUV',make:'Toyota',model:'Fortuner',color:'Black',year:2023,owner:'Lt. Col. Tariq',flat:'A-101',slot:'P-A-01'},
+  {reg:'LD-2291',type:'Car',make:'Suzuki',model:'Swift',color:'Red',year:2020,owner:'Capt. Sohail Akhtar',flat:'A-201',slot:'P-A-11'},
+  {reg:'LEW-3301',type:'SUV',make:'Mitsubishi',model:'Pajero',color:'White',year:2019,owner:'Col. Waseem Baig',flat:'B-101',slot:'P-B-01'},
+  {reg:'LE-9915',type:'Motorcycle',make:'Honda',model:'CG-125',color:'Blue',year:2022,owner:'Sub. Ghulam Nabi',flat:'B-201',slot:'P-B-20'},
+  {reg:'LE-6643',type:'Car',make:'Toyota',model:'Yaris',color:'Grey',year:2023,owner:'Maj. Faisal Siddiqui',flat:'C-301',slot:'P-C-08'},
+  {reg:'LE-0012',type:'Motorcycle',make:'Yamaha',model:'YBR-125',color:'Black',year:2021,owner:'Capt. Zain ul Abidin',flat:'C-302',slot:'P-C-09'},
+];
+
+const electricityData=[
+  {flat:'A-101',occupant:'Lt. Col. Tariq',meter:'KE-1000101',prev:4820,curr:5160,units:340,rate:28,amount:9520,due:'2025-06-23',status:'Paid'},
+  {flat:'A-102',occupant:'Maj. Ahmed Raza',meter:'KE-1000102',prev:3900,curr:4180,units:280,rate:28,amount:7840,due:'2025-06-23',status:'Paid'},
+  {flat:'A-103',occupant:'–',meter:'KE-1000103',prev:1200,curr:1200,units:0,rate:28,amount:500,due:'2025-06-23',status:'Paid'},
+  {flat:'B-101',occupant:'Col. Waseem Baig',meter:'KE-2000101',prev:6100,curr:6540,units:440,rate:28,amount:12320,due:'2025-06-23',status:'Pending'},
+  {flat:'B-201',occupant:'Sub. Ghulam Nabi',meter:'KE-2000201',prev:2800,curr:3050,units:250,rate:28,amount:7000,due:'2025-06-23',status:'Paid'},
+  {flat:'B-203',occupant:'Capt. Bilal Khan',meter:'KE-2000203',prev:3100,curr:3480,units:380,rate:28,amount:10640,due:'2025-06-23',status:'Overdue'},
+  {flat:'C-301',occupant:'Maj. Faisal Siddiqui',meter:'KE-3000301',prev:2200,curr:2520,units:320,rate:28,amount:8960,due:'2025-06-23',status:'Paid'},
+  {flat:'D-201',occupant:'Lt. Col. Arshad Saeed',meter:'KE-4000201',prev:3400,curr:3780,units:380,rate:28,amount:10640,due:'2025-06-23',status:'Pending'},
+  {flat:'E-101',occupant:'Brig.(R) Saeed Ahmed',meter:'KE-5000101',prev:7200,curr:7680,units:480,rate:28,amount:13440,due:'2025-06-23',status:'Pending'},
+  {flat:'A-201',occupant:'Capt. Sohail Akhtar',meter:'KE-1000201',prev:2600,curr:2900,units:300,rate:28,amount:8400,due:'2025-06-23',status:'Paid'},
+];
+
+const maintenanceTickets=[
+  {id:'MT-089',flat:'Block-A Common',cat:'Plumbing',issue:'Water pipe burst in A-Block staircase',priority:'High',assigned:'Muhammad Irfan',cost:12000,date:'05 Jun 2025',status:'In Progress'},
+  {id:'MT-088',flat:'B-203',cat:'Electrical',issue:'Frequent power tripping in kitchen circuit',priority:'High',assigned:'Ghulam Hussain',cost:4500,date:'04 Jun 2025',status:'Open'},
+  {id:'MT-087',flat:'A-202',cat:'Civil',issue:'Ceiling cracks and seepage after rain',priority:'Medium',assigned:'Raza Ali',cost:25000,date:'02 Jun 2025',status:'In Progress'},
+  {id:'MT-086',flat:'Lobby JR',cat:'HVAC',issue:'AC unit not cooling in main lobby',priority:'Medium',assigned:'Naveed Ahmed',cost:8000,date:'01 Jun 2025',status:'Open'},
+  {id:'MT-085',flat:'D-101',cat:'Plumbing',issue:'Bathroom drainage blocked',priority:'Low',assigned:'Muhammad Irfan',cost:2000,date:'30 May 2025',status:'Closed'},
+  {id:'MT-084',flat:'B-101',cat:'Electrical',issue:'Intercom not working',priority:'Low',assigned:'Ghulam Hussain',cost:3500,date:'28 May 2025',status:'Closed'},
+  {id:'MT-083',flat:'Parking Area',cat:'Civil',issue:'Parking lot crack filling required',priority:'Medium',assigned:'Raza Ali',cost:45000,date:'25 May 2025',status:'Open'},
+  {id:'MT-082',flat:'E-101',cat:'Plumbing',issue:'Water heater not functioning',priority:'High',assigned:'Muhammad Irfan',cost:15000,date:'22 May 2025',status:'Closed'},
+];
+
+const expenseData=[
+  {date:'02 Jun 2025',cat:'Electricity (Common)',desc:'Common area electricity bill – KE',vendor:'K-Electric',amount:45000,mode:'Cheque',voucher:'VCH-2025-061'},
+  {date:'03 Jun 2025',cat:'Water / KWSB',desc:'Monthly water charges',vendor:'KWSB',amount:18000,mode:'Bank Transfer',voucher:'VCH-2025-062'},
+  {date:'04 Jun 2025',cat:'Sanitation',desc:'Waste disposal & cleaning services',vendor:'City Waste Mgmt.',amount:12000,mode:'Cash',voucher:'VCH-2025-063'},
+  {date:'04 Jun 2025',cat:'Security',desc:'Extra security guards – 4 posts × 30 days',vendor:'Secure Pakistan (Pvt)',amount:96000,mode:'Bank Transfer',voucher:'VCH-2025-064'},
+  {date:'05 Jun 2025',cat:'Horticulture',desc:'Lawn maintenance & seasonal planting',vendor:'Green Karachi',amount:22000,mode:'Cash',voucher:'VCH-2025-065'},
+  {date:'06 Jun 2025',cat:'Repair & Maintenance',desc:'Lift maintenance contract – Jinnah Block',vendor:'Otis Pakistan',amount:85000,mode:'Cheque',voucher:'VCH-2025-066'},
+  {date:'07 Jun 2025',cat:'Fumigation',desc:'Quarterly building fumigation',vendor:'Pest Control PK',amount:35000,mode:'Cash',voucher:'VCH-2025-067'},
+  {date:'08 Jun 2025',cat:'Other',desc:'Stationery and office supplies',vendor:'Al-Hamad Stationers',amount:8500,mode:'Cash',voucher:'VCH-2025-068'},
+];
+
+const visitors=[
+  {name:'Kamran Ahmed',cnic:'42101-8899012-3',mobile:'0312-9988776',vehicle:'LE-4489',visiting:'Maj. Ahmed Raza – A-102',purpose:'Personal Visit',checkin:'08:45 AM',checkout:'–',status:'Inside'},
+  {name:'Delivery – Daraz',cnic:'–',mobile:'0311-1234567',vehicle:'–',visiting:'Capt. Bilal Khan – B-203',purpose:'Delivery',checkin:'09:12 AM',checkout:'09:20 AM',status:'Checked Out'},
+  {name:'Hassan Tariq',cnic:'42301-7766554-8',mobile:'0300-5544332',vehicle:'LE-7712',visiting:'Lt. Col. Tariq – A-101',purpose:'Personal Visit',checkin:'10:00 AM',checkout:'–',status:'Inside'},
+  {name:'PTCL Technician',cnic:'42101-9988001-2',mobile:'0333-2211009',vehicle:'LD-1234',visiting:'B-Block Common',purpose:'Service/Repair',checkin:'10:30 AM',checkout:'11:45 AM',status:'Checked Out'},
+  {name:'Dr. Imtiaz Khan',cnic:'42501-6655443-1',mobile:'0321-8877665',vehicle:'LE-9901',visiting:'Brig.(R) Saeed – E-101',purpose:'Personal Visit',checkin:'11:00 AM',checkout:'–',status:'Inside'},
+];
+
+const documents=[
+  {type:'CNIC',icon:'fas fa-id-card',color:'#1a4a2e',name:'CNIC Copy',date:'15 Jan 2023',status:'Verified'},
+  {type:'Service Card',icon:'fas fa-shield-alt',color:'#1a6a8a',name:'Service Card',date:'15 Jan 2023',status:'Verified'},
+  {type:'Allocation Letter',icon:'fas fa-file-contract',color:'#8250aa',name:'Allotment Letter',date:'15 Jan 2023',status:'Verified'},
+  {type:'Transfer Order',icon:'fas fa-exchange-alt',color:'#c8a84b',name:'Transfer Order',date:'10 Jun 2021',status:'Archived'},
+  {type:'NOC',icon:'fas fa-certificate',color:'#1e7a45',name:'NOC from HQ',date:'15 Jan 2023',status:'Verified'},
+  {type:'Family Details',icon:'fas fa-users',color:'#d68910',name:'Family Declaration',date:'20 Jan 2023',status:'Verified'},
+];
+
+const recentActivities=[
+  {act:'New occupant allotted to Flat C-301',user:'Maj. Ahmed Raza',module:'Occupants',time:'Today, 09:14',status:'success'},
+  {act:'Electricity bill generated – June 2025',user:'System',module:'Electricity',time:'Today, 08:00',status:'info'},
+  {act:'Maintenance ticket MT-089 opened',user:'Maj. Ahmed Raza',module:'Maintenance',time:'Yesterday, 15:30',status:'warning'},
+  {act:'Vehicle LE-9915 registered (Ghulam Nabi)',user:'Maj. Ahmed Raza',module:'Vehicles',time:'Yesterday, 11:20',status:'success'},
+  {act:'Flat A-202 marked Under Maintenance',user:'Maj. Ahmed Raza',module:'Flats',time:'05 Jun, 10:15',status:'warning'},
+  {act:'Visitor log entry – Kamran Ahmed',user:'Security Gate',module:'Visitors',time:'08 Jun, 08:45',status:'info'},
+  {act:'Expense VCH-2025-066 recorded – PKR 85,000',user:'Maj. Ahmed Raza',module:'Expenses',time:'06 Jun, 16:00',status:'success'},
+  {act:'MT-085 Closed – Bathroom drainage fixed',user:'Muhammad Irfan',module:'Maintenance',time:'05 Jun, 14:00',status:'success'},
+];
+
+const reports=[
+  {icon:'fas fa-home',name:'Occupancy Report',desc:'Current occupancy status for all buildings and flats'},
+  {icon:'fas fa-users',name:'Resident Register',desc:'Complete list of all occupants and family members'},
+  {icon:'fas fa-bolt',name:'Electricity Report',desc:'Monthly electricity consumption and billing report'},
+  {icon:'fas fa-tools',name:'Maintenance Report',desc:'All open and closed maintenance tickets with costs'},
+  {icon:'fas fa-rupee-sign',name:'Expense Report',desc:'Monthly general area expense breakdown'},
+  {icon:'fas fa-history',name:'Occupancy History',desc:'Timeline of flat occupancy changes'},
+  {icon:'fas fa-car',name:'Vehicle Report',desc:'Registered vehicles per building and resident'},
+  {icon:'fas fa-id-badge',name:'Visitor Log Report',desc:'Daily and monthly visitor entry/exit logs'},
+];
+
+// =================== PAGE NAVIGATION ===================
+let currentPage='dashboard';
+function showPage(page){
+  document.querySelectorAll('.page-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  // highlight nav
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+page+"'"))n.classList.add('active');
+  });
+  const titles={
+    dashboard:'Dashboard',buildings:'Building Management',flats:'Flat Management',
+    occupants:'Occupant Management',families:'Family Management',vehicles:'Vehicle Management',
+    history:'Occupancy History',electricity:'Electricity Bills',maintenance:'Maintenance',
+    expenses:'Area Expenses',visitors:'Visitor Management',documents:'Documents',
+    reports:'Reports',settings:'Settings'
+  };
+  document.getElementById('topbarTitle').textContent=titles[page]||page;
+  currentPage=page;
+  if(window.innerWidth<992)document.getElementById('sidebar').classList.remove('open');
+}
+
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');}
+function toggleFS(){
+  if(!document.fullscreenElement)document.documentElement.requestFullscreen();
+  else document.exitFullscreen();
+}
+
+// =================== RENDER FUNCTIONS ===================
+function statusBadge(s){
+  const map={
+    'Occupied':'badge-occupied','Vacant':'badge-vacant','Maintenance':'badge-maintenance',
+    'Reserved':'badge-reserved','Paid':'badge-closed','Pending':'badge-progress',
+    'Overdue':'badge-maintenance','Open':'badge-open','In Progress':'badge-progress',
+    'Closed':'badge-closed','Active':'badge-closed','Retired':'badge-maintenance',
+    'Transferred':'badge-reserved','Inside':'badge-occupied','Checked Out':'badge-closed',
+    'Verified':'badge-closed','Archived':'badge-reserved'
+  };
+  return `<span class="status-badge ${map[s]||'badge-progress'}">${s}</span>`;
+}
+function priorityBadge(p){
+  const c={High:'badge-high',Medium:'badge-medium',Low:'badge-low'};
+  return `<span class="badge ${c[p]||''} badge-pill">${p}</span>`;
+}
+function actionBtns(){
+  return `<button class="table-action-btn" onclick="alert('View details')"><i class="fas fa-eye"></i></button>
+          <button class="table-action-btn" onclick="alert('Edit record')"><i class="fas fa-edit"></i></button>
+          <button class="table-action-btn del" onclick="alert('Delete record')"><i class="fas fa-trash"></i></button>`;
+}
+
+function renderBuildings(){
+  const g=document.getElementById('buildingsGrid');if(!g)return;
+  g.innerHTML=buildings.map(b=>{
+    const pct=Math.round(b.occupied/b.flats*100);
+    const sc=b.status==='Active'?'badge-closed':'badge-maintenance';
+    return `<div class="col-xl-4 col-md-6">
+      <div class="building-card" onclick="alert('Building: ${b.name}')">
+        <div class="building-card-header">
+          <div class="d-flex justify-content-between align-items-start">
+            <div><div class="bname">${b.name}</div><div class="bid">${b.id} &nbsp;|&nbsp; Est. ${b.year}</div></div>
+            <span class="status-badge ${sc}" style="font-size:10px">${b.status}</span>
+          </div>
+        </div>
+        <div class="building-card-body">
+          <div class="bstat"><span class="lbl"><i class="fas fa-layer-group me-1"></i>Floors</span><span class="val">${b.floors}</span></div>
+          <div class="bstat"><span class="lbl"><i class="fas fa-th me-1"></i>Blocks</span><span class="val">${b.blocks}</span></div>
+          <div class="bstat"><span class="lbl"><i class="fas fa-home me-1"></i>Total Flats</span><span class="val">${b.flats}</span></div>
+          <div class="bstat"><span class="lbl"><i class="fas fa-user-check me-1"></i>Occupied</span><span class="val text-rangers">${b.occupied}</span></div>
+          <div class="bstat"><span class="lbl"><i class="fas fa-door-open me-1"></i>Vacant</span><span class="val text-gold">${b.flats-b.occupied}</span></div>
+          <div style="margin-top:8px;font-size:11px;color:var(--text-muted)">Occupancy ${pct}%</div>
+          <div class="occupancy-bar"><div class="fill" style="width:${pct}%"></div></div>
+          <div class="d-flex justify-content-between align-items-center mt-2">
+            <small class="text-muted"><i class="fas fa-map-marker-alt me-1"></i>${b.location}</small>
+            <small class="text-muted"><i class="fas fa-user-tie me-1"></i>${b.caretaker}</small>
+          </div>
+          <div class="d-flex gap-2 mt-3">
+            <button class="btn btn-sm btn-rangers flex-fill" onclick="event.stopPropagation();showPage('flats')">View Flats</button>
+            <button class="btn btn-sm btn-rangers-outline" onclick="event.stopPropagation()"><i class="fas fa-edit"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderFlats(){
+  const tb=document.getElementById('flatsTable');if(!tb)return;
+  tb.innerHTML=flats.map((f,i)=>
+    `<tr><td>${i+1}</td><td><strong>${f.no}</strong></td><td>${f.building}</td><td>${f.block}</td><td>${f.floor}</td><td>${f.type}</td><td>${f.area.toLocaleString()}</td><td><i class="fas fa-parking me-1 text-muted"></i>${f.parking}</td><td>${statusBadge(f.status)}</td><td class="text-muted">${f.occupant}</td><td style="white-space:nowrap">${actionBtns()}</td></tr>`
+  ).join('');
+}
+
+function renderOccupants(){
+  const tb=document.getElementById('occupantsTable');if(!tb)return;
+  tb.innerHTML=occupants.map((o,i)=>
+    `<tr><td>${i+1}</td><td><code>${o.svc}</code></td><td><span class="badge bg-secondary pill">${o.rank}</span></td><td><strong>${o.name}</strong></td><td style="font-size:12px">${o.cnic}</td><td>${o.mobile}</td><td><strong>${o.flat}</strong></td><td style="font-size:12px">${o.date}</td><td>${statusBadge(o.status)}</td><td style="white-space:nowrap">${actionBtns()}</td></tr>`
+  ).join('');
+}
+
+function renderFamilies(){
+  const tb=document.getElementById('familiesTable');if(!tb)return;
+  tb.innerHTML=families.map((f,i)=>
+    `<tr><td>${i+1}</td><td><strong>${f.name}</strong></td><td>${f.rel}</td><td>${f.age}</td><td style="font-size:12px">${f.cnic}</td><td>${f.contact}</td><td>${f.hoh}</td><td><strong>${f.flat}</strong></td><td style="white-space:nowrap">${actionBtns()}</td></tr>`
+  ).join('');
+}
+
+function renderVehicles(){
+  const tb=document.getElementById('vehiclesTable');if(!tb)return;
+  const typeIcon={Car:'fas fa-car',Motorcycle:'fas fa-motorcycle',SUV:'fas fa-truck'};
+  tb.innerHTML=vehicles.map((v,i)=>
+    `<tr><td>${i+1}</td><td><strong>${v.reg}</strong></td><td><i class="${typeIcon[v.type]||'fas fa-car'} me-1 text-muted"></i>${v.type}</td><td>${v.make} ${v.model}</td><td><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${colorToHex(v.color)};border:1px solid #ccc;margin-right:6px;"></span>${v.color}</td><td>${v.year}</td><td>${v.owner}</td><td><strong>${v.flat}</strong></td><td><code>${v.slot}</code></td><td style="white-space:nowrap">${actionBtns()}</td></tr>`
+  ).join('');
+}
+function colorToHex(c){const m={White:'#f5f5f5',Silver:'#c0c0c0',Black:'#222',Red:'#e74c3c',Blue:'#2980b9',Grey:'#95a5a6'};return m[c]||'#aaa';}
+
+function renderElectricity(){
+  const tb=document.getElementById('electricityTable');if(!tb)return;
+  tb.innerHTML=electricityData.map((e,i)=>
+    `<tr><td>${i+1}</td><td><strong>${e.flat}</strong></td><td>${e.occupant}</td><td style="font-size:12px"><code>${e.meter}</code></td><td>${e.prev.toLocaleString()}</td><td>${e.curr.toLocaleString()}</td><td><strong>${e.units}</strong></td><td>PKR ${e.rate}</td><td><strong>PKR ${e.amount.toLocaleString()}</strong></td><td style="font-size:12px">${e.due}</td><td>${statusBadge(e.status)}</td><td style="white-space:nowrap">${actionBtns()}</td></tr>`
+  ).join('');
+}
+
+function renderMaintenance(){
+  const tb=document.getElementById('maintenanceTable');if(!tb)return;
+  tb.innerHTML=maintenanceTickets.map(m=>
+    `<tr><td><code>${m.id}</code></td><td><strong>${m.flat}</strong></td><td><span class="badge bg-secondary pill">${m.cat}</span></td><td style="max-width:200px;font-size:12px">${m.issue}</td><td>${priorityBadge(m.priority)}</td><td>${m.assigned}</td><td>PKR ${m.cost.toLocaleString()}</td><td style="font-size:12px">${m.date}</td><td>${statusBadge(m.status)}</td><td style="white-space:nowrap">${actionBtns()}</td></tr>`
+  ).join('');
+}
+
+function renderExpenses(){
+  const tb=document.getElementById('expensesTable');if(!tb)return;
+  tb.innerHTML=expenseData.map((e,i)=>
+    `<tr><td>${i+1}</td><td style="font-size:12px">${e.date}</td><td><span class="badge bg-secondary pill">${e.cat}</span></td><td>${e.desc}</td><td>${e.vendor}</td><td><strong>PKR ${e.amount.toLocaleString()}</strong></td><td>${e.mode}</td><td style="font-size:12px"><code>${e.voucher}</code></td><td style="white-space:nowrap">${actionBtns()}</td></tr>`
+  ).join('');
+  // summary
+  const total=expenseData.reduce((a,b)=>a+b.amount,0);
+  const bycat={};expenseData.forEach(e=>{bycat[e.cat]=(bycat[e.cat]||0)+e.amount;});
+  document.getElementById('expenseSummary').innerHTML=`
+    <div class="d-flex justify-content-between align-items-center mb-3 p-2" style="background:var(--rangers-surface);border-radius:8px;">
+      <span style="font-weight:600;color:var(--rangers-green)">Total June Expenses</span>
+      <span style="font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;color:var(--rangers-green)">PKR ${total.toLocaleString()}</span>
+    </div>
+    ${Object.entries(bycat).map(([k,v])=>`
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span style="font-size:12px">${k}</span>
+        <div style="text-align:right">
+          <div style="font-size:13px;font-weight:600">PKR ${v.toLocaleString()}</div>
+          <div style="font-size:10px;color:var(--text-muted)">${Math.round(v/total*100)}%</div>
+        </div>
+      </div>
+    `).join('')}
+  `;
+}
+
+function renderVisitors(){
+  const c=document.getElementById('visitorsList');if(!c)return;
+  c.innerHTML=visitors.map(v=>{
+    const inside=v.status==='Inside';
+    return `<div class="visitor-card">
+      <div class="visitor-av">${v.name[0]}</div>
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:14px">${v.name}</div>
+        <div style="font-size:12px;color:var(--text-muted)">${v.cnic}${v.mobile?'&nbsp;|&nbsp;'+v.mobile:''}</div>
+        <div style="font-size:12px;color:var(--text-secondary);margin-top:3px"><i class="fas fa-map-marker-alt me-1"></i>${v.visiting} &nbsp;|&nbsp; <i class="fas fa-tag me-1"></i>${v.purpose}</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        ${statusBadge(v.status)}
+        <div style="font-size:11px;color:var(--text-muted);margin-top:4px"><i class="fas fa-sign-in-alt me-1"></i>${v.checkin}</div>
+        ${v.checkout!=='–'?`<div style="font-size:11px;color:var(--text-muted)"><i class="fas fa-sign-out-alt me-1"></i>${v.checkout}</div>`:''}
+      </div>
+      ${inside?`<button class="btn btn-sm btn-rangers-outline ms-2" onclick="alert('Check-out processed')">Check Out</button>`:''}
+    </div>`;
+  }).join('');
+}
+
+function renderDocuments(){
+  const g=document.getElementById('documentGrid');if(!g)return;
+  g.innerHTML=`<div class="col-12"><div class="row g-3">${documents.map(d=>`
+    <div class="col-xl-2 col-md-3 col-4">
+      <div class="doc-card">
+        <div class="doc-icon" style="color:${d.color}"><i class="${d.icon}"></i></div>
+        <div class="doc-name">${d.name}</div>
+        <div class="doc-meta">${d.date}</div>
+        <div class="mt-2">${statusBadge(d.status)}</div>
+        <div class="mt-2 d-flex gap-1 justify-content-center">
+          <button class="table-action-btn" onclick="alert('View document')"><i class="fas fa-eye"></i></button>
+          <button class="table-action-btn" onclick="alert('Download')"><i class="fas fa-download"></i></button>
+          <button class="table-action-btn del" onclick="alert('Delete')"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>
+    </div>`).join('')}</div></div>`;
+}
+
+function renderReports(){
+  const c=document.getElementById('reportsList');if(!c)return;
+  c.innerHTML=reports.map(r=>`
+    <div class="col-md-6 col-lg-3">
+      <div class="report-card" onclick="alert('Generating report: ${r.name}')">
+        <div class="report-icon"><i class="${r.icon}"></i></div>
+        <div><div class="report-name">${r.name}</div><div class="report-desc">${r.desc}</div></div>
+        <i class="fas fa-chevron-right ms-auto text-muted" style="font-size:12px"></i>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderHistory(){
+  const c=document.getElementById('historyTimelines');if(!c)return;
+  const histData=[
+    {flat:'A-102',building:'Jinnah Residency',entries:[
+      {rank:'Maj.',name:'Ahmed Raza',from:'15 Jan 2023',to:'Present',status:'occupied'},
+      {rank:'Capt.',name:'Usman Farooq',from:'10 Mar 2020',to:'14 Jan 2023',status:'vacant'},
+      {rank:'Lt. Col.',name:'Hamid Shah',from:'01 Jun 2016',to:'09 Mar 2020',status:'vacant'},
+    ]},
+    {flat:'B-203',building:'Jinnah Residency',entries:[
+      {rank:'Capt.',name:'Bilal Khan',from:'01 Mar 2024',to:'Present',status:'occupied'},
+      {rank:'Maj.',name:'Rauf Ahmed',from:'15 Sep 2021',to:'28 Feb 2024',status:'vacant'},
+      {rank:'Sub.',name:'Pervez Iqbal',from:'10 Jul 2018',to:'14 Sep 2021',status:'vacant'},
+    ]},
+    {flat:'A-101',building:'Jinnah Residency',entries:[
+      {rank:'Lt. Col.',name:'Tariq Mahmood',from:'10 Jun 2021',to:'Present',status:'occupied'},
+      {rank:'Maj.',name:'Zahid Hussain',from:'05 Jan 2018',to:'09 Jun 2021',status:'vacant'},
+    ]},
+  ];
+  c.innerHTML=histData.map(h=>`
+    <div class="col-lg-4">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-home me-1"></i>${h.flat}</div>
+          <span style="font-size:12px;color:var(--text-muted)">${h.building}</span>
+        </div>
+        <div class="card-body">
+          <div class="timeline">
+            ${h.entries.map((e,i)=>`
+              <div class="tl-item">
+                <div class="tl-dot ${e.status}"></div>
+                <div class="tl-card">
+                  <div class="occupant"><span class="badge bg-secondary pill me-1">${e.rank}</span>${e.name}</div>
+                  <div class="dates"><i class="fas fa-calendar me-1"></i>${e.from} → ${e.to}</div>
+                  ${i===0?'<span class="badge badge-occupied mt-1">Current</span>':''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderRecentActivities(){
+  const tb=document.getElementById('recentActivitiesTable');if(!tb)return;
+  const colorMap={success:'text-success',info:'text-info',warning:'text-warning',danger:'text-danger'};
+  tb.innerHTML=recentActivities.map((a,i)=>`
+    <tr>
+      <td>${i+1}</td>
+      <td>${a.act}</td>
+      <td><span style="font-size:12px">${a.user}</span></td>
+      <td><span class="badge bg-secondary pill">${a.module}</span></td>
+      <td style="font-size:12px;white-space:nowrap">${a.time}</td>
+      <td><i class="fas fa-circle ${colorMap[a.status]}" style="font-size:8px"></i></td>
+    </tr>
+  `).join('');
+}
+
+function renderBlockOccupancy(){
+  const c=document.getElementById('blockOccupancy');if(!c)return;
+  const blocks=[
+    {name:'Jinnah – Block A',occ:18,total:20},
+    {name:'Jinnah – Block B',occ:22,total:28},
+    {name:'Iqbal – Block C',occ:18,total:20},
+    {name:'Iqbal – Block D',occ:14,total:20},
+    {name:'Quaid – Block E',occ:50,total:60},
+    {name:'Liaquat – F/G',occ:28,total:40},
+  ];
+  c.innerHTML=blocks.map(b=>{
+    const p=Math.round(b.occ/b.total*100);
+    return `<div class="mb-2">
+      <div class="d-flex justify-content-between" style="font-size:12px;margin-bottom:3px">
+        <span>${b.name}</span><span class="fw-600">${b.occ}/${b.total}</span>
+      </div>
+      <div class="occupancy-bar"><div class="fill" style="width:${p}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// =================== CHARTS ===================
+let chartsInit=false;
+function initCharts(){
+  if(chartsInit)return;chartsInit=true;
+
+  // Occupancy Doughnut
+  new Chart(document.getElementById('occupancyChart'),{
+    type:'doughnut',
+    data:{labels:['Occupied','Vacant','Reserved'],datasets:[{data:[194,54,12],backgroundColor:['#1a4a2e','#c8a84b','#1a6a8a'],borderWidth:0,hoverOffset:4}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'72%',plugins:{legend:{display:false}}}
+  });
+
+  // Monthly Expense Bar
+  const months=['Jan','Feb','Mar','Apr','May','Jun'];
+  new Chart(document.getElementById('expenseChart'),{
+    type:'bar',
+    data:{labels:months,datasets:[
+      {label:'Electricity',data:[95000,88000,102000,97000,91000,45000],backgroundColor:'rgba(26,74,46,.75)',borderRadius:5},
+      {label:'Water',data:[18000,18000,18000,18000,18000,18000],backgroundColor:'rgba(26,106,138,.7)',borderRadius:5},
+      {label:'Security',data:[96000,96000,96000,96000,96000,96000],backgroundColor:'rgba(200,168,75,.75)',borderRadius:5},
+      {label:'Other',data:[42000,38000,55000,48000,62000,162000],backgroundColor:'rgba(192,57,43,.6)',borderRadius:5},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:'rgba(0,0,0,.05)'},ticks:{callback:v=>'₨'+(v/1000)+'K'}}}}
+  });
+
+  // Utility Line Chart
+  new Chart(document.getElementById('utilityChart'),{
+    type:'line',
+    data:{labels:months,datasets:[
+      {label:'Jinnah Residency',data:[4200,4100,4800,4600,4300,4100],borderColor:'#1a4a2e',backgroundColor:'rgba(26,74,46,.08)',tension:.4,fill:true,pointRadius:4},
+      {label:'Iqbal Block',data:[2800,2700,3100,2900,2800,2600],borderColor:'#c8a84b',backgroundColor:'rgba(200,168,75,.08)',tension:.4,fill:true,pointRadius:4},
+      {label:'Quaid Complex',data:[5800,5500,6200,5900,5700,5500],borderColor:'#1a6a8a',backgroundColor:'rgba(26,106,138,.08)',tension:.4,fill:true,pointRadius:4},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},scales:{y:{grid:{color:'rgba(0,0,0,.05)'},ticks:{callback:v=>v+' kWh'}},x:{grid:{display:false}}}}
+  });
+
+  // Expense Pie
+  new Chart(document.getElementById('expensePieChart'),{
+    type:'doughnut',
+    data:{labels:expenseData.map(e=>e.cat),datasets:[{data:expenseData.map(e=>e.amount),backgroundColor:['#1a4a2e','#1a6a8a','#c8a84b','#8250aa','#1e7a45','#c0392b','#d68910','#95a5a6'],borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:11},boxWidth:12}}}}
+  });
+
+  // Report Bar
+  new Chart(document.getElementById('reportChart'),{
+    type:'bar',
+    data:{labels:buildings.map(b=>b.name.split(' ')[0]),datasets:[
+      {label:'Total Flats',data:buildings.map(b=>b.flats),backgroundColor:'rgba(26,74,46,.3)',borderRadius:4},
+      {label:'Occupied',data:buildings.map(b=>b.occupied),backgroundColor:'rgba(26,74,46,.8)',borderRadius:4},
+      {label:'Vacant',data:buildings.map(b=>b.flats-b.occupied),backgroundColor:'rgba(200,168,75,.7)',borderRadius:4},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top'}},scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(0,0,0,.05)'}}}}
+  });
+}
+
+// =================== INIT ===================
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    document.getElementById('loadingOverlay').style.display='none';
+    renderBuildings();renderFlats();renderOccupants();renderFamilies();
+    renderVehicles();renderElectricity();renderMaintenance();renderExpenses();
+    renderVisitors();renderDocuments();renderReports();renderHistory();
+    renderRecentActivities();renderBlockOccupancy();
+    initCharts();
+  },1800);
+});
+</script>
+</body>
+</html>
